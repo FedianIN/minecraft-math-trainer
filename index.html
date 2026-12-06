@@ -155,7 +155,8 @@ const lcm=(a,b)=>a/gcd(a,b)*b;
 const pl=(n,f)=>{const m=n%100,k=n%10;if(m>10&&m<20)return f[2];if(k===1)return f[0];if(k>1&&k<5)return f[1];return f[2]};
 const B=x=>`<b>${x}</b>`;
 const F=(n,d)=>`<span class="fr"><b>${n}</b><b>${d}</b></span>`;
-const esc=s=>s;
+const fixPre=s=>s.replace(/─/g,'-').replace(/[│├]/g,'|').replace(/−/g,'-');
+const fixSol=h=>h.replace(/<pre class="col">([\s\S]*?)<\/pre>/g,(m,a)=>'<pre class="col">'+fixPre(a)+'</pre>');
 
 /* ---------- pixel icons ---------- */
 const pix=(rows,pal)=>{let s='<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">';rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(pal[c])s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[c]}"/>`}));return s+'</svg>'};
@@ -516,7 +517,7 @@ function newTask(){
   S.last=t.story;S.task=t;S.tries=0;S.done=false;S.hl=0;$('#memoBody').innerHTML=MEMO[S.mode];$('#hintBtn').textContent='Подсказка';
   $('#tag').textContent=t.tag+' · '+LEVELS[S.level-1].name;
   $('#story').innerHTML=t.story;$('#vis').innerHTML=t.vis||'';
-  const pr=$('#prob');if(t.prob){pr.hidden=false;pr.textContent=t.prob}else pr.hidden=true;
+  const pr=$('#prob');if(t.prob){pr.hidden=false;pr.textContent=fixPre(t.prob)}else pr.hidden=true;
   const a=$('#answer');
   const inp=(id,cls='')=>`<span class="slot"><input id="${id}" class="${cls}" inputmode="${t.dec?'decimal':'numeric'}" autocomplete="off" aria-label="ответ"></span>`;
   if(t.ui==='num')a.innerHTML=`<label for="f1">Ответ</label>${inp('f1')}`;
@@ -550,7 +551,7 @@ function submit(v){
 }
 function finishUI(open){
   S.done=true;$('#check').hidden=true;$('#hintBtn').hidden=true;$('#showBtn').hidden=true;$('#next').hidden=false;
-  $('#sol').innerHTML=S.task.sol;$('#det').hidden=false;$('#det').open=open;
+  $('#sol').innerHTML=fixSol(S.task.sol);$('#det').hidden=false;$('#det').open=open;
   document.querySelectorAll('#answer input').forEach(i=>i.disabled=true);
   document.querySelectorAll('#answer .cmp button').forEach(i=>i.disabled=true);
 }
