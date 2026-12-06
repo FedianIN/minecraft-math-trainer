@@ -49,12 +49,13 @@ h1{font-family:var(--f-head);font-size:clamp(18px,4.6vw,30px);line-height:1.35;m
 .stats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:18px}
 .stats b{font-family:var(--f-head);font-size:13px;margin-left:4px}
 /* tabs */
-.tabs,.levels{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
-.tab{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px}
+.tabs{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}
+.levels{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:10px 6px}
 .tab span small{display:block;font-weight:400;font-size:15px;color:#e5e5e5}
 .tab svg{flex:none;width:36px;height:36px}
 .levels .mc{font-size:17px;padding:8px 10px}
-@media (max-width:560px){.tabs{gap:8px}.tab{flex-direction:column;gap:6px;text-align:center;padding:10px 4px;font-size:16px}.tab span small{display:none}.levels{gap:8px}.levels .mc{font-size:15px;padding:8px 2px}.levels .mc small{display:none}.panel{padding:16px}.story{font-size:22px}.col{font-size:15px;padding:12px}.actions .mc{flex:1 1 auto;padding:10px 12px;font-size:17px}}
+@media (max-width:560px){.tabs{gap:8px}.tabs{grid-template-columns:repeat(2,1fr)}.tab{font-size:17px}.levels{gap:8px}.levels .mc{font-size:15px;padding:8px 2px}.levels .mc small{display:none}.panel{padding:16px}.story{font-size:22px}.col{font-size:15px;padding:12px}.actions .mc{flex:1 1 auto;padding:10px 12px;font-size:17px}}
 /* task */
 .tag{font-size:15px;font-weight:800;color:#4a4a4a;letter-spacing:.08em;text-transform:uppercase;margin:0 0 12px}
 .story{font-size:24px;font-weight:700;line-height:1.4;margin:0 0 16px;max-width:60ch;text-wrap:pretty}
@@ -111,7 +112,7 @@ summary{cursor:pointer;font-weight:800;font-size:20px}
 <div class="wrap">
   <header>
     <h1>Математика в шахте</h1>
-    <p class="sub">Умножение и деление в столбик, дроби. Решай задачи, копи опыт, прокачивай уровень.</p>
+    <p class="sub">Умножение и деление в столбик, обыкновенные и десятичные дроби. Решай задачи, копи опыт, прокачивай уровень.</p>
   </header>
 
   <section class="panel player" aria-label="Игрок">
@@ -161,9 +162,10 @@ const pix=(rows,pal)=>{let s='<svg viewBox="0 0 8 8" shape-rendering="crispEdges
 const ICON={
  mul:pix(["LLLLLLLL","LDDLDDLL","LDDLDDLL","LLLLLLLL","WWWWWWWW","WDWWWWDW","WDWWWWDW","WWWWWWWW"],{L:'#c9a063',D:'#6b4a22',W:'#8b5a2b'}),
  div:pix(["GGGGGGGG","GgGGGGgG","GGGGGGGG","GKKKKKKG","GKFFFFKG","GKFOOFKG","GKKKKKKG","GGGGGGGG"],{G:'#8e8e8e',g:'#6e6e6e',K:'#2b2b2b',F:'#e8651a',O:'#ffd23f'}),
+ dec:pix(["...WW...","..WEEE..",".WEEEED.","WEEEEEED",".EEEEEDD","..EEEDD.","...EDD..","....D..."],{W:'#a8ffcc',E:'#17dd62',D:'#0a8f3a'}),
  frac:pix(["...cc...","...gg...","..gggg..",".gPPPPg.",".gPPPPg.",".gPPPPg.",".gPPPPg.","..gggg.."],{c:'#8b5a2b',g:'#cfe8ee',P:'#b043d9'})
 };
-const MODES=[{id:'mul',name:'Умножение',sub:'Верстак'},{id:'div',name:'Деление',sub:'Печь'},{id:'frac',name:'Дроби',sub:'Зельеварка'}];
+const MODES=[{id:'mul',name:'Умножение',sub:'Верстак'},{id:'div',name:'Деление',sub:'Печь'},{id:'frac',name:'Дроби',sub:'Зельеварка'},{id:'dec',name:'Десятичные',sub:'Рынок'}];
 const LEVELS=[{n:1,name:'Лёгкий',sub:'земля'},{n:2,name:'Средний',sub:'железо'},{n:3,name:'Сложный',sub:'алмаз'}];
 const RANKS=['Новичок','Дровосек','Шахтёр','Кузнец','Железный воин','Золотой искатель','Алмазный мастер','Зачарователь','Повелитель Незера'];
 
@@ -375,12 +377,118 @@ G.mixed=L=>{
 const FRAC_BY_LEVEL={1:['addSame','subSame','simp','ofNum'],2:['addSame','subSame','addDiff','subDiff','ofNum','simp','cmp','mixed'],3:['addDiff','subDiff','cmp','mixed','ofNum','simp']};
 G.frac=L=>G[pick(FRAC_BY_LEVEL[L])](L);
 
+/* ---------- decimals ---------- */
+const P10=k=>10**k;
+const D=(n,dp)=>{const s=String(Math.abs(n)).padStart(dp+1,'0');return(n<0?'−':'')+(dp?s.slice(0,-dp)+','+s.slice(-dp):s)};
+const rdec=(wmax,dp)=>{let f;do{f=R(1,P10(dp)-1)}while(f%10===0);return R(0,wmax)*P10(dp)+f};
+const znak=k=>pl(k,['знак','знака','знаков']);
+const decCheck=(n,dp)=>v=>{
+  const s=String(v.a).replace(/\s/g,'').replace(',','.');
+  if(s==='')return null;
+  if(!/^\d+(\.\d+)?$/.test(s))return{ok:false,note:'Запиши число цифрами, запятая отделяет дробную часть.'};
+  return{ok:Math.abs(parseFloat(s)-n/P10(dp))<1e-9};
+};
+function dcol(x,dx,y,dy,op,hide,pad0){
+  const sp=(n,dp)=>{const s=D(n,dp).split(',');return[s[0],s[1]||'']};
+  const m=Math.max(dx,dy),X=x*P10(m-dx),Y=y*P10(m-dy),res=op==='+'?X+Y:X-Y;
+  const A=sp(x,dx),Bp=sp(y,dy),Rr=sp(res,m);
+  const wi=Math.max(A[0].length,Bp[0].length,Rr[0].length);
+  const ln=(p,pre)=>pre+p[0].padStart(wi)+(m?',':'')+(pad0?p[1].padEnd(m,'0'):p[1].padEnd(m));
+  const w=wi+m+(m?1:0)+1;
+  const last=hide?' '+'?'.padStart(wi)+(m?','+'?'.repeat(m):''):ln(Rr,' ');
+  return{pic:[ln(A,' '),ln(Bp,op),'─'.repeat(w),last].join('\n'),res,m,X,Y};
+}
+function dAddSub(L,op){
+  let x,y,dx,dy,wm=L===1?30:L===2?60:99,c;
+  do{
+    if(L===1){dx=dy=1}else if(L===2){dx=R(1,2);dy=R(1,2)}else{dx=R(1,2);do{dy=R(1,3)}while(dy===dx)}
+    x=rdec(wm,dx);y=rdec(wm,dy);c=dcol(x,dx,y,dy,op,true,false);
+  }while(op==='−'&&c.X<=c.Y);
+  const X=B(D(x,dx)),Y=B(D(y,dy));
+  const st=op==='+'?[
+   `Ты продал библиотекарю книгу за ${X} изумруда, а карту за ${Y} изумруда. Сколько изумрудов ты получил за всё?`,
+   `Тоннель в шахте имел длину ${X} км, потом шахтёры прокопали ещё ${Y} км. Какова длина тоннеля теперь?`,
+   `В одной бутылке ${X} л зелья, в другой ${Y} л. Сколько литров зелья в двух бутылках?`]:[
+   `У тебя было ${X} изумруда. Ты купил зелье за ${Y} изумруда. Сколько изумрудов осталось?`,
+   `Длина тоннеля ${X} км. Ты уже прошёл ${Y} км. Сколько километров осталось пройти?`,
+   `В бочке было ${X} л зелья. Ты отлил ${Y} л. Сколько литров осталось?`];
+  const full=dcol(x,dx,y,dy,op,false,true);
+  return{tag:'Десятичные: '+(op==='+'?'сложение':'вычитание'),story:pick(st),prob:c.pic,ui:'num',dec:true,check:decCheck(c.res,c.m),
+    hint:`Запиши числа так, чтобы запятая стояла под запятой. Недостающие знаки заполни нулями, потом ${op==='+'?'складывай':'вычитай'} как натуральные числа.`,
+    hint2:`Допиши нули: ${D(c.X,c.m)} и ${D(c.Y,c.m)}. Начинай с самого правого разряда.`,
+    sol:`<pre class="col">${full.pic}</pre><p>Запятая под запятой, нули дописаны: ${D(c.X,c.m)} ${op} ${D(c.Y,c.m)} = <b>${D(c.res,c.m)}</b>.</p>`};
+}
+G.dAdd=L=>dAddSub(L,'+');
+G.dSub=L=>dAddSub(L,'−');
+G.dCmp=L=>{
+  let dx,dy,x,y;
+  if(L===1){dx=dy=1;x=rdec(9,1);do{y=rdec(9,1)}while(y===x)}
+  else{
+    dx=R(1,2);dy=R(1,3);const wm=L===2?9:3;x=rdec(wm,dx);y=rdec(wm,dy);
+    if(Math.random()<.2){y=x*10;dy=dx+1}
+    else if(L===3&&Math.random()<.5){const w=R(0,3);x=w*P10(dx)+rdec(0,dx);y=w*P10(dy)+rdec(0,dy)}
+  }
+  const m=Math.max(dx,dy),X=x*P10(m-dx),Y=y*P10(m-dy),res=X>Y?'>':X<Y?'<':'=';
+  return{tag:'Десятичные: сравнение',story:`У Стива ${B(D(x,dx))} изумруда, у Алекс ${B(D(y,dy))} изумруда. У кого больше?`,ui:'cmp',check:v=>({ok:v.c===res}),
+    hint:'Уравняй число знаков после запятой, дописав нули справа, и сравни числа как натуральные.',
+    hint2:`Дополни нулями: ${D(X,m)} и ${D(Y,m)}. Теперь сравни.`,
+    sol:`<p>${D(X,m)} и ${D(Y,m)}.</p><p>${X>Y?'Первое число больше, значит больше у Стива.':X<Y?'Второе число больше, значит больше у Алекс.':'Числа равны, у них поровну.'}</p>`};
+};
+G.dRound=L=>{
+  const dp=L===2?2:3,x=rdec(L===2?30:99,dp),t=L===2?pick([0,1]):pick([0,1,2]);
+  const f=P10(dp-t),r=Math.floor((x+f/2)/f),dig=Math.floor(x/(f/10))%10,nm=['целых','десятых','сотых'][t];
+  const S=pick([`Расстояние до деревни ${B(D(x,dp))} км. Округли это число до ${nm}.`,`Цена зелья ${B(D(x,dp))} изумруда. Округли цену до ${nm}.`]);
+  return{tag:'Десятичные: округление',story:S,ui:'num',dec:true,check:decCheck(r,t),
+    hint:'Найди цифру нужного разряда и посмотри на цифру справа от неё. Если справа 5 или больше, цифру увеличиваем на 1. Если меньше 5, цифра не меняется. Остальные цифры справа отбрасываем.',
+    hint2:`Цифра справа от нужного разряда: ${dig}. ${dig>=5?'Это 5 или больше, значит округляем вверх.':'Это меньше 5, значит округляем вниз.'}`,
+    sol:`<p>Округляем до ${nm}. Следующая цифра: <b>${dig}</b>. ${dig>=5?'Она 5 или больше, поэтому оставляемую цифру увеличиваем на 1.':'Она меньше 5, поэтому оставляемые цифры не меняются.'}</p><p>Ответ: <b>${D(r,t)}</b></p>`};
+};
+G.dFrac=L=>{
+  const k=L,den=P10(k);let n;do{n=R(1,den-1)}while(k>1&&n%10===0);
+  return{tag:'Десятичные: запись дроби',story:`Прочность алмазного меча: ${F(n,den)}. Запиши эту дробь десятичной.`,
+    vis:k===1?vis([{n,d:10,cls:'diamond',label:'Прочность'}]):'',ui:'num',dec:true,check:decCheck(n,k),
+    hint:'Знаменатель 10 даёт один знак после запятой, 100 два знака, 1000 три знака.',
+    hint2:`Запиши ${n} и отсчитай справа ${k} ${znak(k)} для запятой. Если цифр не хватает, допиши нули слева.`,
+    sol:`<p>В знаменателе ${den}: ${k} ${pl(k,['ноль','нуля','нулей'])}. Значит, после запятой ${k} ${znak(k)}.</p><p>${F(n,den)} = <b>${D(n,k)}</b></p>`};
+};
+G.dShift=L=>{
+  const dp=R(1,2),x=rdec(30,dp),kk=L===1?1:R(1,3),m=P10(kk);let r,rd;
+  if(kk>=dp){r=x*P10(kk-dp);rd=0}else{r=x;rd=dp-kk}
+  return{tag:'Десятичные: умножение на 10, 100, 1000',story:`За один алмаз житель даёт ${B(D(x,dp))} изумруда. Сколько изумрудов он даст за ${B(m)} ${pl(m,['алмаз','алмаза','алмазов'])}?`,
+    prob:`${D(x,dp)} × ${m} = ?`,ui:'num',dec:true,check:decCheck(r,rd),
+    hint:`При умножении на ${m} запятая сдвигается вправо на столько знаков, сколько нулей в ${m}.`,
+    hint2:`В ${m} ${kk} ${pl(kk,['ноль','нуля','нулей'])}, значит запятая сдвигается вправо на ${kk} ${znak(kk)}.${kk>dp?' Если цифр не хватает, допиши нули.':''}`,
+    sol:`<p>Умножить на ${m} значит сдвинуть запятую вправо на ${kk} ${znak(kk)}.${kk>dp?' Цифр не хватает, поэтому дописываем нули.':''}</p><p>${D(x,dp)} × ${m} = <b>${D(r,rd)}</b></p>`};
+};
+G.dMul=L=>{
+  let dp,n;
+  if(L===2){dp=R(1,2);n=R(2,9)}else if(Math.random()<.5){dp=2;n=R(2,9)}else{dp=1;n=R(12,25)}
+  const x=rdec(L===2?20:30,dp),r=x*n;
+  const S=pick([`Одна книга стоит ${B(D(x,dp))} изумруда. Сколько изумрудов нужно, чтобы купить ${B(n)} ${pl(n,['книгу','книги','книг'])}?`,
+    `Алмазная кирка стоит ${B(D(x,dp))} изумруда. Сколько изумрудов стоят ${B(n)} ${pl(n,['кирку','кирки','кирок'])}?`]);
+  return{tag:'Десятичные: умножение на натуральное',story:S,prob:`${D(x,dp)} × ${n} = ?`,ui:'num',dec:true,check:decCheck(r,dp),
+    hint:'Умножай, как будто запятой нет. Потом отдели справа столько знаков, сколько их было после запятой в десятичном числе.',
+    hint2:`Сначала посчитай ${x} × ${n} = ${r}. Теперь отдели запятой ${dp} ${znak(dp)} справа.`,
+    sol:mulSol(x,n)+`<p>Умножаем, не обращая внимания на запятую: ${x} × ${n} = ${r}. В десятичном числе после запятой ${dp} ${znak(dp)}, поэтому в ответе отделяем столько же: <b>${D(r,dp)}</b>.</p>`};
+};
+G.dDiv=L=>{
+  const dp=R(1,2),n=R(2,9),q=rdec(L===3?20:9,dp),x=q*n;
+  return{tag:'Десятичные: деление на натуральное',story:`Ты заработал ${B(D(x,dp))} изумруда и поделил их поровну между ${B(n)} жителями. Сколько изумрудов получил каждый?`,
+    prob:`${D(x,dp)} : ${n} = ?`,ui:'num',dec:true,check:decCheck(q,dp),
+    hint:'Дели как обычное деление в столбик. Запятую в частном ставь тогда, когда снесёшь первую цифру после запятой.',
+    hint2:`Подсказка: без запятой ${x} : ${n} = ${q}. Теперь поставь запятую так, чтобы в ответе было ${dp} ${znak(dp)} после запятой.`,
+    sol:`<pre class="col">${longDiv(x,n).pic}</pre><p>Делим как натуральные числа: ${x} : ${n} = ${q}. Запятая в частном появляется при сносе первой цифры после запятой: ${D(x,dp)} : ${n} = <b>${D(q,dp)}</b>.</p>`};
+};
+const DEC_BY_LEVEL={1:['dAdd','dSub','dCmp','dFrac','dShift'],2:['dAdd','dSub','dCmp','dRound','dMul','dShift','dFrac'],3:['dAdd','dSub','dCmp','dRound','dMul','dDiv','dFrac']};
+G.dec=L=>G[pick(DEC_BY_LEVEL[L])](L);
+
 /* ---------- state ---------- */
 let P={xp:0,solved:0,best:0,streak:0,ach:[]};
 try{const s=JSON.parse(localStorage.getItem('mathMine')||'null');if(s)P=Object.assign(P,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('mathMine',JSON.stringify(P))}catch(e){}};
 const S={mode:'mul',level:1,task:null,tries:0,done:false,last:'',hl:0};
 const MEMO={
+ dec:'<p><b>Сложение и вычитание:</b> запятая под запятой, недостающие знаки заполни нулями.</p><p><b>Сравнение:</b> уравняй число знаков нулями, потом сравни как натуральные числа.</p><p><b>Округление:</b> смотри на цифру справа: 5 и больше, значит разряд увеличиваем.</p><p><b>Умножение на 10, 100, 1000:</b> запятая вправо на 1, 2, 3 знака.</p><p><b>Умножение на натуральное:</b> без запятой, потом отдели столько знаков справа, сколько было.</p><p><b>Деление на натуральное:</b> как обычное деление, запятую ставь при сносе первой цифры после запятой.</p><p><b>Дробь со знаменателем 10, 100, 1000:</b> столько знаков после запятой, сколько нулей.</p>',
  mul:'<p><b>1.</b> Подпиши числа друг под другом: единицы под единицами.</p><p><b>2.</b> Умножь верхнее число на последнюю цифру нижнего. Пиши единицы, десятки переноси.</p><p><b>3.</b> Для следующей цифры нижнего числа сдвинь строку на разряд влево (ноль справа).</p><p><b>4.</b> Сложи все строки.</p>',
  div:'<p><b>1.</b> Возьми первые цифры делимого, чтобы число было не меньше делителя.</p><p><b>2.</b> Подбери цифру частного, умножь на делитель, вычти.</p><p><b>3.</b> Снеси следующую цифру и повтори.</p><p><b>Остаток</b> всегда меньше делителя. Проверка: частное × делитель + остаток = делимое.</p>',
  frac:'<p><b>Одинаковые знаменатели:</b> меняем только числители.</p><p><b>Разные знаменатели:</b> приводим к общему (наименьшее число, которое делится на оба).</p><p><b>Сократить:</b> делим числитель и знаменатель на общий делитель.</p><p><b>Часть от числа:</b> число : знаменатель × числитель.</p><p><b>Сравнить:</b> общий знаменатель, потом числители.</p>'
@@ -410,7 +518,7 @@ function newTask(){
   $('#story').innerHTML=t.story;$('#vis').innerHTML=t.vis||'';
   const pr=$('#prob');if(t.prob){pr.hidden=false;pr.textContent=t.prob}else pr.hidden=true;
   const a=$('#answer');
-  const inp=(id,cls='')=>`<span class="slot"><input id="${id}" class="${cls}" inputmode="numeric" autocomplete="off" aria-label="${id}"></span>`;
+  const inp=(id,cls='')=>`<span class="slot"><input id="${id}" class="${cls}" inputmode="${t.dec?'decimal':'numeric'}" autocomplete="off" aria-label="ответ"></span>`;
   if(t.ui==='num')a.innerHTML=`<label for="f1">Ответ</label>${inp('f1')}`;
   else if(t.ui==='div')a.innerHTML=`<div class="group"><label for="f1">Частное</label>${inp('f1')}</div><div class="group"><label for="f2">Остаток</label>${inp('f2','sm')}</div>`;
   else if(t.ui==='frac')a.innerHTML=`<label>Ответ</label><span class="fracin"><span class="slot"><input id="f1" class="sm" inputmode="numeric" autocomplete="off" aria-label="числитель"></span><hr><span class="slot"><input id="f2" class="sm" inputmode="numeric" autocomplete="off" aria-label="знаменатель"></span></span>`;
