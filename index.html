@@ -1,0 +1,458 @@
+<title>Математика в шахте</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* Layout: dirt world, one inventory-style panel in the middle: player bar, mode tabs, task, chat log. */
+:root{
+  --dirt:#4a3220; --dirt-d:#392617; --grass:#5da13a; --grass-d:#3d6e25;
+  --panel:#c6c6c6; --ink:#2b2b2b; --slot:#8b8b8b; --shade:#373737; --btn:#707070; --xp:#80ff20;
+  --gold:#ffaa00; --green:#55ff55; --redc:#ff5555;
+  --f-head:'Press Start 2P',ui-monospace,Consolas,monospace;
+  --f-body:'Pixelify Sans','Trebuchet MS',system-ui,sans-serif;
+  color-scheme:light;
+}
+html{background:var(--dirt-d)}
+body{
+  background-color:var(--dirt);
+  background-image:linear-gradient(45deg,rgba(0,0,0,.16) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.16) 75%),
+                   linear-gradient(45deg,rgba(0,0,0,.16) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.16) 75%);
+  background-size:48px 48px; background-position:0 0,24px 24px;
+  font-family:var(--f-body); font-size:19px; color:var(--ink);
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 48px; min-height:100vh;
+}
+.grass{height:20px;background:var(--grass);border-bottom:8px solid var(--grass-d);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px))) calc(-1*max(16px,env(safe-area-inset-right,0px)));}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:22px;padding-top:24px}
+h1{font-family:var(--f-head);font-size:clamp(18px,4.6vw,30px);line-height:1.35;margin:0;color:#e8e8e8;text-shadow:4px 4px 0 #2a2a2a;text-wrap:balance}
+.sub{color:#e9d9c3;margin:8px 0 0;font-size:20px}
+.panel{background:var(--panel);box-shadow:inset 4px 4px 0 #fff,inset -4px -4px 0 #555,0 0 0 4px #000;padding:22px;min-width:0}
+.mc{font-family:var(--f-body);font-size:19px;font-weight:600;color:#fff;background:var(--btn);border:0;padding:12px 16px;cursor:pointer;
+  text-shadow:2px 2px 0 #3a3a3a;box-shadow:inset -4px -4px 0 #3d3d3d,inset 4px 4px 0 #a8a8a8,0 0 0 3px #000;min-height:48px}
+.mc:hover{background:#7d86c9;box-shadow:inset -4px -4px 0 #454a80,inset 4px 4px 0 #b3b9ea,0 0 0 3px #fff}
+.mc:active{box-shadow:inset 4px 4px 0 #3d3d3d,inset -4px -4px 0 #a8a8a8,0 0 0 3px #000}
+.mc.on{background:#4f8f2c;box-shadow:inset -4px -4px 0 #2d561a,inset 4px 4px 0 #8fd062,0 0 0 3px #000}
+.mc:focus-visible,input:focus-visible,summary:focus-visible{outline:3px dashed #fff;outline-offset:3px}
+.mc[hidden]{display:none}
+/* player bar */
+.player{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:center}
+.lv{font-family:var(--f-head);font-size:14px;color:#3fa010;text-shadow:2px 2px 0 #1a3d08}
+.rank{font-weight:600;font-size:21px}
+.xp{grid-column:1/-1;height:16px;background:#1b1b1b;box-shadow:0 0 0 3px #000, inset 0 0 0 2px #555;position:relative}
+.xp i{position:absolute;inset:2px auto 2px 2px;background:var(--xp);box-shadow:inset 0 -4px 0 #4cc10a,inset 0 3px 0 #c8ff8f;transition:width .5s steps(10)}
+.stats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:18px}
+.stats b{font-family:var(--f-head);font-size:13px;margin-left:4px}
+/* tabs */
+.tabs,.levels{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+.tab{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px}
+.tab span small{display:block;font-weight:400;font-size:15px;color:#e5e5e5}
+.tab svg{flex:none;width:36px;height:36px}
+.levels .mc{font-size:17px;padding:8px 10px}
+@media (max-width:560px){.tabs{grid-template-columns:1fr}.levels{grid-template-columns:1fr}}
+/* task */
+.tag{font-family:var(--f-head);font-size:11px;color:#555;letter-spacing:.06em;text-transform:uppercase;margin:0 0 12px}
+.story{font-size:23px;line-height:1.3;margin:0 0 16px;max-width:60ch;text-wrap:pretty}
+.story b{font-weight:600;color:#1a4fa0}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 3px;font-weight:600}
+.fr b{display:block;padding:0 4px;color:inherit;font-weight:600}
+.fr b:first-child{border-bottom:3px solid currentColor}
+.fr b{color:#8a2d9c}
+.story .fr b{color:#8a2d9c}
+.col{font-family:var(--f-head);font-size:15px;line-height:1.7;background:#262626;color:#eee;padding:14px 16px;margin:0 0 16px;overflow-x:auto;box-shadow:inset 3px 3px 0 #000,inset -3px -3px 0 #666;white-space:pre;max-width:100%}
+.col .q{color:var(--gold)}
+.vis{display:flex;flex-direction:column;gap:10px;margin:0 0 18px;max-width:560px}
+.vrow{display:grid;grid-template-columns:70px 1fr 48px;gap:10px;align-items:center;font-size:17px}
+.vl{color:#444}
+.vf{font-size:18px}
+.bar{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:3px}
+.bar i{height:22px;background:#6a6a6a;box-shadow:inset 2px 2px 0 #3a3a3a,inset -2px -2px 0 #8d8d8d}
+.bar.grass i.on{background:#5da13a;box-shadow:inset 2px 2px 0 #8fd062,inset -2px -2px 0 #2d561a}
+.bar.gold i.on{background:#f2c230;box-shadow:inset 2px 2px 0 #fff0a8,inset -2px -2px 0 #a67a0a}
+.bar.diamond i.on{background:#3fd3d0;box-shadow:inset 2px 2px 0 #a6fffc,inset -2px -2px 0 #138683}
+.bar.redstone i.on{background:#c62b1d;box-shadow:inset 2px 2px 0 #ff7b6e,inset -2px -2px 0 #6c0f07}
+.bar.lapis i.on{background:#2f4fb6;box-shadow:inset 2px 2px 0 #7d98f0,inset -2px -2px 0 #14246b}
+.bar.purple i.on{background:#a63fd0;box-shadow:inset 2px 2px 0 #e0a0ff,inset -2px -2px 0 #5d1a78}
+.answer{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-bottom:18px}
+.answer label{font-weight:600;font-size:19px}
+.slot{display:inline-block;background:var(--slot);box-shadow:inset 3px 3px 0 var(--shade),inset -3px -3px 0 #fff}
+.slot input{font-family:var(--f-head);font-size:18px;width:8.5ch;padding:12px 10px;border:0;background:transparent;color:#1a1a1a;text-align:center}
+.slot input.sm{width:5.5ch}
+.fracin{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.fracin hr{width:100%;border:0;border-top:4px solid #2b2b2b;margin:0}
+.group{display:flex;align-items:center;gap:10px}
+.note{font-size:16px;color:#555;margin:-6px 0 14px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.cmp{display:flex;flex-wrap:wrap;gap:12px}
+.chat{background:rgba(0,0,0,.72);color:#fff;padding:12px 14px;margin-top:18px;font-size:20px;line-height:1.35;min-height:30px;box-shadow:0 0 0 3px #000}
+.chat .line+.line{margin-top:6px}
+.chat .ok{color:var(--green)}.chat .bad{color:var(--redc)}.chat .hint{color:var(--gold)}
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:600;font-size:19px}
+.sol{margin-top:12px;font-size:19px;line-height:1.4}
+.sol p{margin:6px 0}
+.foot{text-align:center;color:#d6c3a8;font-size:16px}
+.foot button{background:none;border:0;color:#d6c3a8;text-decoration:underline;font:inherit;cursor:pointer;padding:8px}
+.toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));z-index:20;background:#1f1f1f;color:#fff;padding:12px 16px;
+  box-shadow:0 0 0 3px #000,inset 0 0 0 3px #555;max-width:min(320px,calc(100vw - 24px));transform:translateX(130%);transition:transform .4s steps(8)}
+.toast.show{transform:none}
+.toast b{display:block;color:var(--gold);font-family:var(--f-head);font-size:11px;line-height:1.5;margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){.xp i,.toast{transition:none}}
+</style>
+
+<div class="grass"></div>
+<div class="wrap">
+  <header>
+    <h1>Математика в шахте</h1>
+    <p class="sub">Умножение и деление в столбик, дроби. Решай задачи, копи опыт, прокачивай уровень.</p>
+  </header>
+
+  <section class="panel player" aria-label="Игрок">
+    <div class="lv" id="lv">УР. 1</div>
+    <div class="rank" id="rank">Новичок</div>
+    <div class="xp" role="progressbar" aria-label="Опыт" id="xpbar"><i id="xpfill" style="width:0"></i></div>
+    <div class="stats"><span>Решено:<b id="sSolved">0</b></span><span>Серия:<b id="sStreak">0</b></span><span>Лучшая серия:<b id="sBest">0</b></span></div>
+  </section>
+
+  <nav class="tabs" id="tabs" aria-label="Тема"></nav>
+  <nav class="levels" id="levels" aria-label="Сложность"></nav>
+
+  <section class="panel" aria-live="polite">
+    <p class="tag" id="tag"></p>
+    <p class="story" id="story"></p>
+    <div id="vis"></div>
+    <pre class="col" id="prob" hidden></pre>
+    <div class="answer" id="answer"></div>
+    <div class="actions">
+      <button class="mc" id="check">Проверить</button>
+      <button class="mc" id="hintBtn">Подсказка</button>
+      <button class="mc" id="showBtn">Показать решение</button>
+      <button class="mc on" id="next" hidden>Следующее задание</button>
+    </div>
+    <div class="chat" id="chat"><div class="line"><span class="hint">[Совет]</span> Впиши ответ в ячейки и нажми «Проверить».</div></div>
+    <details id="det" hidden><summary>Как решать</summary><div class="sol" id="sol"></div></details>
+  </section>
+
+  <div class="foot">Прогресс хранится в этом браузере. <button id="reset">Начать мир заново</button></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const pl=(n,f)=>{const m=n%100,k=n%10;if(m>10&&m<20)return f[2];if(k===1)return f[0];if(k>1&&k<5)return f[1];return f[2]};
+const B=x=>`<b>${x}</b>`;
+const F=(n,d)=>`<span class="fr"><b>${n}</b><b>${d}</b></span>`;
+const esc=s=>s;
+
+/* ---------- pixel icons ---------- */
+const pix=(rows,pal)=>{let s='<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">';rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(pal[c])s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[c]}"/>`}));return s+'</svg>'};
+const ICON={
+ mul:pix(["LLLLLLLL","LDDLDDLL","LDDLDDLL","LLLLLLLL","WWWWWWWW","WDWWWWDW","WDWWWWDW","WWWWWWWW"],{L:'#c9a063',D:'#6b4a22',W:'#8b5a2b'}),
+ div:pix(["GGGGGGGG","GgGGGGgG","GGGGGGGG","GKKKKKKG","GKFFFFKG","GKFOOFKG","GKKKKKKG","GGGGGGGG"],{G:'#8e8e8e',g:'#6e6e6e',K:'#2b2b2b',F:'#e8651a',O:'#ffd23f'}),
+ frac:pix(["...cc...","...gg...","..gggg..",".gPPPPg.",".gPPPPg.",".gPPPPg.",".gPPPPg.","..gggg.."],{c:'#8b5a2b',g:'#cfe8ee',P:'#b043d9'})
+};
+const MODES=[{id:'mul',name:'Умножение',sub:'Верстак'},{id:'div',name:'Деление',sub:'Печь'},{id:'frac',name:'Дроби',sub:'Зельеварка'}];
+const LEVELS=[{n:1,name:'Лёгкий',sub:'земля'},{n:2,name:'Средний',sub:'железо'},{n:3,name:'Сложный',sub:'алмаз'}];
+const RANKS=['Новичок','Дровосек','Шахтёр','Кузнец','Железный воин','Золотой искатель','Алмазный мастер','Зачарователь','Повелитель Незера'];
+
+/* ---------- column helpers ---------- */
+function mulCol(a,b,hideAns){
+  const A=String(a),Bs=String(b),res=String(a*b),W=Math.max(res.length,A.length,Bs.length+2)+1;
+  const R_=(s,sh=0)=>' '.repeat(W-sh-s.length)+s+' '.repeat(sh);
+  const L=[R_(A),'×'+' '.repeat(W-1-Bs.length)+Bs,'─'.repeat(W)];
+  if(hideAns){L.push(R_('?'.repeat(Math.min(res.length,3))));return L.join('\n')}
+  if(Bs.length>1){[...Bs].reverse().forEach((d,k)=>L.push(R_(String(a*d),k)));L.push('─'.repeat(W))}
+  L.push(R_(res));
+  return L.join('\n');
+}
+function mulSol(a,b){
+  const Bs=String(b);let h='<pre class="col">'+mulCol(a,b)+'</pre>';
+  [...Bs].reverse().forEach((d,k)=>{const sh=k?` (цифра стоит в разряде ${['','десятков','сотен','тысяч'][k]}, дописываем ${k} ${k==1?'ноль':'нуля'} справа)`:'';h+=`<p>${a} × ${d} = ${a*d}${sh}</p>`});
+  if(Bs.length>1){h+=`<p>Складываем: ${[...Bs].reverse().map((d,k)=>a*d*10**k).join(' + ')} = <b>${a*b}</b></p>`}
+  return h;
+}
+function longDiv(n,d){
+  const s=String(n),L=s.length,OFF=2;let cur=0,started=false,q='',rows=[' '.repeat(OFF)+s],steps=[];
+  const at=(t,end)=>' '.repeat(Math.max(0,OFF+end+1-t.length))+t;
+  for(let i=0;i<L;i++){
+    cur=cur*10+ +s[i];
+    if(!started&&cur<d&&i<L-1)continue;
+    started=true;
+    const k=Math.floor(cur/d),sub=k*d,rem=cur-sub;
+    q+=k;steps.push({cur,k,sub,rem});
+    const st='−'+sub;rows.push(at(st,i));rows.push(at('─'.repeat(st.length),i));
+    cur=rem;
+    if(i<L-1)rows.push(at(String(+((rem?String(rem):'')+s[i+1])),i+1));else rows.push(at(String(rem),i));
+  }
+  const W=OFF+L,pad=r=>r.padEnd(W);
+  const qq=String(+q);
+  rows=rows.map(pad);
+  rows[0]+=' │ '+d;rows[1]+=' ├'+'─'.repeat(Math.max(String(d).length,qq.length)+2);rows[2]+=' │ '+qq;
+  return {pic:rows.join('\n'),q:+q,r:cur,steps};
+}
+function divSol(n,d){
+  const t=longDiv(n,d);
+  let h='<pre class="col">'+t.pic+'</pre>';
+  t.steps.forEach(s=>{h+=`<p>${s.cur} : ${d} = ${s.k} (проверка: ${s.k} × ${d} = ${s.sub}), остаток ${s.rem}</p>`});
+  h+=`<p>Ответ: частное <b>${t.q}</b>, остаток <b>${t.r}</b>. Проверка: ${t.q} × ${d} + ${t.r} = ${n}.</p>`;
+  return h;
+}
+function divProb(n,d){
+  const s=String(n),OFF=2,W=OFF+s.length,w=Math.max(String(d).length,3)+2;
+  return ' '.repeat(OFF)+s+' │ '+d+'\n'+' '.repeat(W)+' ├'+'─'.repeat(w)+'\n'+' '.repeat(W)+' │ ?';
+}
+
+/* ---------- fraction helpers ---------- */
+function bar(n,d,cls){const cols=d>18?Math.ceil(d/2):d;let h=`<div class="bar ${cls}" style="--cols:${cols}">`;for(let i=0;i<d;i++)h+=`<i class="${i<n?'on':''}"></i>`;return h+'</div>'}
+const vis=items=>'<div class="vis">'+items.map(o=>`<div class="vrow"><div class="vl">${o.label}</div>${bar(o.n,o.d,o.cls)}<div class="vf">${F(o.n,o.d)}</div></div>`).join('')+'</div>';
+const fracCheck=(TN,TD)=>v=>{
+  const n=parseInt(v.n),d=parseInt(v.d);if(isNaN(n)||isNaN(d))return null;
+  if(d<=0)return{ok:false};
+  if(n*TD===TN*d){const g=gcd(TN,TD),rn=TN/g,rd=TD/g;return{ok:true,note:(n===rn&&d===rd)?'':`Ответ можно сократить до ${rn}/${rd}.`}}
+  return{ok:false};
+};
+const numCheck=ans=>v=>{const x=parseInt(String(v.a).replace(/\s/g,''));return isNaN(x)?null:{ok:x===ans}};
+const red=(n,d)=>{const g=gcd(n,d);return[n/g,d/g]};
+const reduceNote=(n,d)=>{const[a,b]=red(n,d);return(a!==n)?`<p>Сократим: ${F(n,d)} = ${F(a,b)} (делим числитель и знаменатель на ${gcd(n,d)}).</p>`:''};
+
+/* ---------- generators ---------- */
+const G={};
+G.mul=L=>{
+  let a,b;
+  if(L===1){a=R(12,99);b=R(2,9)}
+  else if(L===2){if(Math.random()<.5){a=R(112,999);b=R(2,9)}else{a=R(12,99);b=R(12,99)}}
+  else{a=R(112,999);b=R(12,99)}
+  const T=[
+   ()=>`У тебя ${B(b)} ${pl(b,['сундук','сундука','сундуков'])}. В каждом сундуке: ${B(a)} ${pl(a,['алмаз','алмаза','алмазов'])}. Сколько алмазов всего?`,
+   ()=>`Ты засадил ${B(b)} ${pl(b,['грядку','грядки','грядок'])} пшеницы. На каждой грядке выросло: ${B(a)} ${pl(a,['колос','колоса','колосов'])}. Сколько колосьев ты собрал?`,
+   ()=>`Библиотекарь платит за каждую книгу: ${B(a)} ${pl(a,['изумруд','изумруда','изумрудов'])}. Ты продал ${B(b)} ${pl(b,['книгу','книги','книг'])}. Сколько изумрудов ты получил?`,
+   ()=>`В шахте ${B(b)} ${pl(b,['уровень','уровня','уровней'])}. На каждом уровне: ${B(a)} ${pl(a,['кусок руды','куска руды','кусков руды'])}. Сколько всего кусков руды?`,
+   ()=>`Для замка нужно построить ${B(b)} ${pl(b,['башню','башни','башен'])}. На каждую башню уходит: ${B(a)} ${pl(a,['каменный блок','каменных блока','каменных блоков'])}. Сколько блоков нужно на все башни?`,
+   ()=>`Ночью к деревне подошло ${B(b)} ${pl(b,['группа','группы','групп'])} зомби. В каждой группе: ${B(a)} ${pl(a,['зомби','зомби','зомби'])}. Сколько всего зомби?`,
+   ()=>`Ты делаешь факелы: ${B(b)} ${pl(b,['партия','партии','партий'])}. В каждой партии: ${B(a)} ${pl(a,['факел','факела','факелов'])}. Сколько факелов получилось?`
+  ];
+  return{tag:'Умножение в столбик',story:pick(T)(),prob:mulCol(a,b,true),ui:'num',check:numCheck(a*b),
+    hint:'Умножай верхнее число на каждую цифру нижнего, начиная справа. Не забывай переносить десятки в следующий разряд.',sol:mulSol(a,b)};
+};
+G.div=L=>{
+  let d,q,r;
+  if(L===1){d=R(2,9);q=R(12,99);r=0}
+  else if(L===2){d=R(2,9);q=R(25,320);r=R(0,d-1)}
+  else{d=R(11,25);q=R(12,99);r=R(0,d-1)}
+  const n=q*d+r;
+  const T=[
+   ()=>`У тебя ${B(n)} ${pl(n,['кусок железной руды','куска железной руды','кусков железной руды'])}. В кузнице ${B(d)} ${pl(d,['печь','печи','печей'])}. Раздели руду поровну между печами. Сколько кусков получит каждая печь и сколько останется?`,
+   ()=>`У тебя ${B(n)} ${pl(n,['блок','блока','блоков'])}. Один сундук вмещает ${B(d)} ${pl(d,['блок','блока','блоков'])}. Сколько сундуков заполнится полностью и сколько блоков останется?`,
+   ()=>`В мешке ${B(n)} ${pl(n,['семя','семени','семян'])} пшеницы. На одну грядку нужно ${B(d)} ${pl(d,['семя','семени','семян'])}. Сколько грядок получится засеять и сколько семян останется?`
+  ];
+  return{tag:'Деление в столбик',story:pick(T)(),prob:divProb(n,d),ui:'div',check:v=>{
+    const a=parseInt(v.q);if(isNaN(a))return null;const b=v.r===''?0:parseInt(v.r);if(isNaN(b))return null;return{ok:a===q&&b===r}},
+    hint:'Смотри на первые цифры делимого: сколько раз делитель в них помещается? Запиши цифру частного, умножь, вычти и снеси следующую цифру.',sol:divSol(n,d)};
+};
+
+const fracStories={
+ add:(a,b,d)=>d===7?{t:`Ты съел ${F(a,7)} торта, а друг съел ${F(b,7)}. Какая часть торта съедена?`,c:'redstone'}:pick([
+  {t:`Алмазная кирка потеряла ${F(a,d)} прочности в шахте и ещё ${F(b,d)} в бою. Какая часть прочности потеряна?`,c:'diamond'},
+  {t:`В бутылку зелья налили ${F(a,d)} объёма, потом долили ещё ${F(b,d)}. Какая часть бутылки заполнена?`,c:'purple'},
+  {t:`Красная пыль проложена по ${F(a,d)} пути до двери, потом ещё по ${F(b,d)}. Какую часть пути покрыла пыль?`,c:'redstone'},
+  {t:`Утром ты вспахал ${F(a,d)} поля, днём ещё ${F(b,d)}. Какая часть поля вспахана?`,c:'grass'}]),
+ sub:(a,b,d)=>d===7?{t:`На блюде ${F(a,7)} торта. Алекс съела ${F(b,7)}. Какая часть торта осталась?`,c:'redstone'}:pick([
+  {t:`Прочность кирки: ${F(a,d)}. Ты потратил ${F(b,d)} прочности. Сколько прочности осталось?`,c:'diamond'},
+  {t:`В бочке ${F(a,d)} зелья. Ты разлил по бутылкам ${F(b,d)}. Какая часть зелья осталась?`,c:'purple'},
+  {t:`Стив собрал ${F(a,d)} урожая, ${F(b,d)} из него отдал жителю. Какая часть урожая осталась у Стива?`,c:'gold'}])
+};
+G.addSame=L=>{
+  const d=pick(L===1?[3,4,5,6,8,10]:[7,8,9,10,12]);let a,b;
+  if(L===1){a=R(1,d-2);b=R(1,d-1-a)}else{a=R(2,d-1);b=R(2,d-1)}
+  const S=fracStories.add(a,b,d),n=a+b;
+  return{tag:'Дроби: сложение',story:S.t,vis:vis([{n:a,d,cls:S.c,label:'Первое'},{n:b,d,cls:S.c,label:'Второе'}]),ui:'frac',check:fracCheck(n,d),
+    hint:'Знаменатели одинаковые, поэтому знаменатель не меняется. Складывай только числители.',
+    sol:`<p>Знаменатель остаётся ${d}. Числители: ${a} + ${b} = ${n}.</p><p>Получаем ${F(n,d)}.</p>${reduceNote(n,d)}`};
+};
+G.subSame=L=>{
+  const d=pick(L===1?[3,4,5,6,8,10]:[7,8,9,10,12]);const a=R(2,d-1),b=R(1,a-1),n=a-b;
+  const S=fracStories.sub(a,b,d);
+  return{tag:'Дроби: вычитание',story:S.t,vis:vis([{n:a,d,cls:S.c,label:'Было'},{n:b,d,cls:'redstone',label:'Ушло'}]),ui:'frac',check:fracCheck(n,d),
+    hint:'Знаменатель не меняется. Из большего числителя вычти меньший.',
+    sol:`<p>Знаменатель остаётся ${d}. Числители: ${a} − ${b} = ${n}.</p><p>Получаем ${F(n,d)}.</p>${reduceNote(n,d)}`};
+};
+function twoDen(L){
+  const P2=[[2,4],[3,6],[2,8],[4,8],[5,10],[2,6],[3,9]],P3=[[2,3],[3,4],[2,5],[3,5],[4,6],[5,6],[4,5]];
+  const p=pick(L<3?P2:P3);return Math.random()<.5?p:[p[1],p[0]];
+}
+G.addDiff=L=>{
+  const[d1,d2]=twoDen(L),a=R(1,d1-1),b=R(1,d2-1),c=lcm(d1,d2),x=a*c/d1,y=b*c/d2,n=x+y;
+  const T=pick([
+   {t:`В одной бочке ${F(a,d1)} зелья, в другой ${F(b,d2)}. Сколько зелья в двух бочках вместе?`,c:'purple'},
+   {t:`Утром ты вспахал ${F(a,d1)} поля, вечером ещё ${F(b,d2)}. Какая часть поля вспахана?`,c:'grass'},
+   {t:`Красная пыль покрыла ${F(a,d1)} дороги до фермы, а затем ещё ${F(b,d2)} дороги. Какую часть дороги покрыла пыль?`,c:'redstone'}]);
+  return{tag:'Дроби: разные знаменатели',story:T.t,vis:vis([{n:a,d:d1,cls:T.c,label:'Первое'},{n:b,d:d2,cls:T.c,label:'Второе'}]),ui:'frac',check:fracCheck(n,c),
+    hint:`Сначала приведи дроби к общему знаменателю. Подойдёт ${c}.`,
+    sol:`<p>Общий знаменатель: ${c}.</p><p>${F(a,d1)} = ${F(x,c)} (умножили на ${c/d1}), ${F(b,d2)} = ${F(y,c)} (умножили на ${c/d2}).</p><p>${x} + ${y} = ${n}, получаем ${F(n,c)}.</p>${reduceNote(n,c)}`};
+};
+G.subDiff=L=>{
+  let d1,d2,a,b;
+  do{[d1,d2]=twoDen(L);a=R(1,d1-1);b=R(1,d2-1)}while(a*d2<=b*d1);
+  const c=lcm(d1,d2),x=a*c/d1,y=b*c/d2,n=x-y;
+  const T=pick([
+   {t:`В бочке было ${F(a,d1)} зелья. Ты отлил ${F(b,d2)}. Сколько зелья осталось?`,c:'purple'},
+   {t:`Прочность щита была ${F(a,d1)}. После боя с зомби ушло ${F(b,d2)}. Какая прочность осталась?`,c:'lapis'}]);
+  return{tag:'Дроби: разные знаменатели',story:T.t,vis:vis([{n:a,d:d1,cls:T.c,label:'Было'},{n:b,d:d2,cls:'redstone',label:'Ушло'}]),ui:'frac',check:fracCheck(n,c),
+    hint:`Приведи дроби к общему знаменателю ${c}, потом вычти числители.`,
+    sol:`<p>Общий знаменатель: ${c}.</p><p>${F(a,d1)} = ${F(x,c)}, ${F(b,d2)} = ${F(y,c)}.</p><p>${x} − ${y} = ${n}, получаем ${F(n,c)}.</p>${reduceNote(n,c)}`};
+};
+G.simp=L=>{
+  const den=pick(L===1?[4,6,8,9,10,12]:[12,15,16,18,20,24,27,36]);let num;
+  do{num=R(2,den-1)}while(gcd(num,den)===1);
+  const[rn,rd]=red(num,den),g=gcd(num,den);
+  const S=pick([`В хранилище ${B(den)} ${pl(den,['слот','слота','слотов'])}. Заняты ${B(num)}. Какая часть хранилища занята? Запиши дробь в самом простом виде.`,
+    `Стив прошёл ${num} из ${den} блоков тоннеля. Какую часть тоннеля он прошёл? Запиши сокращённую дробь.`]);
+  return{tag:'Дроби: сокращение',story:S,vis:vis([{n:num,d:den,cls:'gold',label:'Занято'}]),ui:'frac',
+    check:v=>{const n=parseInt(v.n),d=parseInt(v.d);if(isNaN(n)||isNaN(d))return null;if(n===rn&&d===rd)return{ok:true};
+      if(d>0&&n*den===num*d)return{ok:false,note:'Дробь верная, но её ещё можно сократить.'};return{ok:false}},
+    hint:`Найди число, на которое делятся и числитель ${num}, и знаменатель ${den}.`,
+    sol:`<p>Наибольший общий делитель чисел ${num} и ${den} равен ${g}.</p><p>${num} : ${g} = ${rn}, ${den} : ${g} = ${rd}.</p><p>Ответ: ${F(rn,rd)}.</p>`};
+};
+G.ofNum=L=>{
+  const C=[
+   {t:64,dens:[2,4,8],s:(f)=>`В стаке ${B(64)} блока. Ты использовал ${f} стака. Сколько блоков использовано?`},
+   {t:20,dens:[2,4,5,10],s:(f)=>`Игровые сутки длятся ${B(20)} минут. Ты шахтёрил ${f} суток. Сколько минут ты шахтёрил?`},
+   {t:36,dens:[2,3,4,6,9],s:(f)=>`В инвентаре ${B(36)} слота. Заполнено ${f} инвентаря. Сколько слотов заполнено?`},
+   {t:27,dens:[3,9],s:(f)=>`В сундуке ${B(27)} слотов. Занято ${f} сундука. Сколько слотов занято?`},
+   {t:20,dens:[2,4,5,10],s:(f)=>`Здоровье Стива: ${B(20)} единиц. Крипер отнял ${f} здоровья. Сколько единиц здоровья он отнял?`}];
+  const c=pick(C),den=pick(c.dens),num=L===1?1:R(1,den-1),part=c.t/den,ans=part*num;
+  return{tag:'Дроби: часть от числа',story:c.s(F(num,den)),vis:vis([{n:num,d:den,cls:'gold',label:'Часть'}]),ui:'num',check:numCheck(ans),
+    hint:`Раздели ${c.t} на ${den} равных частей, потом возьми ${num} ${num===1?'часть':'частей'}.`,
+    sol:`<p>${c.t} : ${den} = ${part} (одна часть).</p><p>${part} × ${num} = <b>${ans}</b>.</p>`};
+};
+G.cmp=L=>{
+  let a,b,c,d;
+  if(L===1){b=d=pick([5,6,8,10]);a=R(1,b-1);do{c=R(1,d-1)}while(c===a)}
+  else{
+    [b,d]=twoDen(L<3?2:3);if(L===3&&Math.random()<.5){b=R(2,9);d=R(2,9)}
+    a=R(1,b-1);c=R(1,d-1);
+    if(Math.random()<.2){const k=pick([2,3]);c=a*k;d=b*k;[a,b,c,d]=[a,b,c,d]}
+  }
+  const v=a*d-c*b,res=v>0?'>':v<0?'<':'=';
+  return{tag:'Дроби: сравнение',story:`У Стива ${F(a,b)} стака блоков, у Алекс ${F(c,d)} стака. У кого блоков больше?`,
+    vis:vis([{n:a,d:b,cls:'lapis',label:'Стив'},{n:c,d:d,cls:'diamond',label:'Алекс'}]),ui:'cmp',
+    check:v2=>({ok:v2.c===res}),
+    hint:'Приведи дроби к общему знаменателю и сравни числители. Больше та, у которой числитель больше.',
+    sol:(()=>{const m=lcm(b,d);return`<p>Общий знаменатель ${m}: ${F(a*m/b,m)} и ${F(c*m/d,m)}.</p><p>${a*m/b} ${a*m/b>c*m/d?'больше':a*m/b<c*m/d?'меньше':'равно'} ${c*m/d}, значит ${v>0?'у Стива больше':v<0?'у Алекс больше':'у них поровну'}.</p>`})()};
+};
+G.mixed=L=>{
+  const d=pick([3,4,5,6,7,8]),w=R(1,4),r=R(1,d-1),N=w*d+r;
+  const S=d===7?`В торте ${B(7)} кусочков. У вас ${B(N)} ${pl(N,['кусочек','кусочка','кусочков'])}. Сколько целых тортов получится и какая часть следующего? Запиши смешанным числом.`
+    :`Одна бочка вмещает ${B(d)} ${pl(d,['порцию','порции','порций'])} зелья. У тебя ${B(N)} ${pl(N,['порция','порции','порций'])}. Запиши ${F(N,d)} смешанным числом: целые бочки и часть следующей.`;
+  let h='<div class="vis">';
+  for(let i=0;i<w;i++)h+=`<div class="vrow" style="grid-template-columns:70px 1fr"><div class="vl">Целая</div>${bar(d,d,'purple')}</div>`;
+  h+=`<div class="vrow" style="grid-template-columns:70px 1fr"><div class="vl">Часть</div>${bar(r,d,'purple')}</div></div>`;
+  return{tag:'Дроби: смешанное число',story:S,vis:h,ui:'mixed',
+    check:v=>{const a=parseInt(v.w),n=parseInt(v.n),dd=parseInt(v.d);if([a,n,dd].some(isNaN))return null;return{ok:a===w&&dd>0&&n*d===r*dd}},
+    hint:`Раздели ${N} на ${d} с остатком. Частное это целые, остаток это числитель.`,
+    sol:`<p>${N} : ${d} = ${w}, остаток ${r}.</p><p>Ответ: ${w} и ${F(r,d)}.</p>`};
+};
+const FRAC_BY_LEVEL={1:['addSame','subSame','simp','ofNum'],2:['addSame','subSame','addDiff','subDiff','ofNum','simp','cmp','mixed'],3:['addDiff','subDiff','cmp','mixed','ofNum','simp']};
+G.frac=L=>G[pick(FRAC_BY_LEVEL[L])](L);
+
+/* ---------- state ---------- */
+let P={xp:0,solved:0,best:0,streak:0,ach:[]};
+try{const s=JSON.parse(localStorage.getItem('mathMine')||'null');if(s)P=Object.assign(P,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('mathMine',JSON.stringify(P))}catch(e){}};
+const S={mode:'mul',level:1,task:null,tries:0,done:false,last:''};
+const XPW={1:10,2:16,3:26};
+
+function ui(){
+  const lv=Math.floor(P.xp/100)+1;
+  $('#lv').textContent='УР. '+lv;$('#rank').textContent=RANKS[Math.min(lv-1,RANKS.length-1)];
+  $('#xpfill').style.width=((P.xp%100)/100*100)+'%';$('#xpbar').setAttribute('aria-valuenow',P.xp%100);
+  $('#sSolved').textContent=P.solved;$('#sStreak').textContent=P.streak;$('#sBest').textContent=P.best;
+}
+function buildNav(){
+  $('#tabs').innerHTML=MODES.map(m=>`<button class="mc tab ${m.id===S.mode?'on':''}" data-m="${m.id}">${ICON[m.id]}<span>${m.name}<small>${m.sub}</small></span></button>`).join('');
+  $('#levels').innerHTML=LEVELS.map(l=>`<button class="mc ${l.n===S.level?'on':''}" data-l="${l.n}">${l.name} (${l.sub})</button>`).join('');
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mode=b.dataset.m;buildNav();newTask()};
+$('#levels').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.level=+b.dataset.l;buildNav();newTask()};
+
+function say(cls,html,prefix){const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div class="line"><span class="${cls}">${prefix}</span> ${html}</div>`);}
+function toast(title,text){const t=$('#toast');t.innerHTML=`<b>${title}</b>${text}`;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3800)}
+
+function newTask(){
+  let t,tries=0;do{t=G[S.mode](S.level);tries++}while(t.story===S.last&&tries<5);
+  S.last=t.story;S.task=t;S.tries=0;S.done=false;
+  $('#tag').textContent=t.tag+' · '+LEVELS[S.level-1].name;
+  $('#story').innerHTML=t.story;$('#vis').innerHTML=t.vis||'';
+  const pr=$('#prob');if(t.prob){pr.hidden=false;pr.textContent=t.prob}else pr.hidden=true;
+  const a=$('#answer');
+  const inp=(id,cls='')=>`<span class="slot"><input id="${id}" class="${cls}" inputmode="numeric" autocomplete="off" aria-label="${id}"></span>`;
+  if(t.ui==='num')a.innerHTML=`<label for="f1">Ответ</label>${inp('f1')}`;
+  else if(t.ui==='div')a.innerHTML=`<div class="group"><label for="f1">Частное</label>${inp('f1')}</div><div class="group"><label for="f2">Остаток</label>${inp('f2','sm')}</div>`;
+  else if(t.ui==='frac')a.innerHTML=`<label>Ответ</label><span class="fracin"><span class="slot"><input id="f1" class="sm" inputmode="numeric" autocomplete="off" aria-label="числитель"></span><hr><span class="slot"><input id="f2" class="sm" inputmode="numeric" autocomplete="off" aria-label="знаменатель"></span></span>`;
+  else if(t.ui==='mixed')a.innerHTML=`<label>Ответ</label><span class="group"><span class="slot"><input id="f1" class="sm" inputmode="numeric" autocomplete="off" aria-label="целая часть"></span><span class="fracin"><span class="slot"><input id="f2" class="sm" inputmode="numeric" autocomplete="off" aria-label="числитель"></span><hr><span class="slot"><input id="f3" class="sm" inputmode="numeric" autocomplete="off" aria-label="знаменатель"></span></span></span>`;
+  else a.innerHTML=`<div class="cmp"><button class="mc" data-c=">">У Стива больше</button><button class="mc" data-c="=">Поровну</button><button class="mc" data-c="<">У Алекс больше</button></div>`;
+  if(t.ui==='div')a.insertAdjacentHTML('beforeend','<div class="note" style="flex-basis:100%;margin:0">Остаток может быть равен 0.</div>');
+  $('#chat').innerHTML='<div class="line"><span class="hint">[Совет]</span> '+(t.ui==='cmp'?'Выбери ответ кнопкой.':'Впиши ответ в ячейки и нажми «Проверить».')+'</div>';
+  $('#det').hidden=true;$('#det').open=false;
+  $('#check').hidden=t.ui==='cmp';$('#hintBtn').hidden=false;$('#showBtn').hidden=false;$('#next').hidden=true;
+  const f=$('#f1');if(f&&matchMedia('(pointer:fine)').matches)f.focus();
+}
+function vals(){
+  const t=S.task,g=id=>{const e=$('#'+id);return e?e.value.trim():''};
+  if(t.ui==='num')return{a:g('f1')};
+  if(t.ui==='div')return{q:g('f1'),r:g('f2')};
+  if(t.ui==='frac')return{n:g('f1'),d:g('f2')};
+  if(t.ui==='mixed')return{w:g('f1'),n:g('f2'),d:g('f3')};
+  return{};
+}
+function submit(v){
+  if(S.done)return;
+  const r=S.task.check(v);
+  if(r===null){say('hint','Заполни все ячейки числами.','[Подсказка]');return}
+  if(r.ok){win(r.note);return}
+  S.tries++;
+  say('bad','Не совпало. '+(r.note||'')+(S.tries>=2?'':' Попробуй ещё раз.'),'<Крипер>');
+  if(S.tries===1)say('hint',S.task.hint,'[Подсказка]');
+  if(S.tries>=2)lose();
+}
+function finishUI(open){
+  S.done=true;$('#check').hidden=true;$('#hintBtn').hidden=true;$('#showBtn').hidden=true;$('#next').hidden=false;
+  $('#sol').innerHTML=S.task.sol;$('#det').hidden=false;$('#det').open=open;
+  document.querySelectorAll('#answer input').forEach(i=>i.disabled=true);
+  document.querySelectorAll('#answer .cmp button').forEach(i=>i.disabled=true);
+}
+function win(note){
+  const first=S.tries===0,gain=Math.round(XPW[S.level]*(first?1:.5)),before=Math.floor(P.xp/100);
+  P.xp+=gain;P.solved++;
+  if(first){P.streak++;P.best=Math.max(P.best,P.streak)}else P.streak=0;
+  say('ok',`Верно! +${gain} опыта.${note?' '+note:''}`,'<Стив>');
+  finishUI(false);
+  const ach=[];const A=(id,t,x)=>{if(!P.ach.includes(id)){P.ach.push(id);ach.push([t,x])}};
+  if(P.solved>=1)A('first','Достижение получено','Первый блок добыт');
+  if(P.streak>=5)A('s5','Достижение получено','Серия: 5 верных ответов подряд');
+  if(P.solved>=10)A('n10','Достижение получено','Шахтёр: 10 решённых задач');
+  if(P.solved>=25)A('n25','Достижение получено','Алмазный ум: 25 решённых задач');
+  if(Math.floor(P.xp/100)>before)toast('Новый уровень!',`Теперь ты: ${RANKS[Math.min(Math.floor(P.xp/100),RANKS.length-1)]}`);
+  else if(ach.length)toast(ach[0][0],ach[0][1]);
+  save();ui();
+}
+function lose(){
+  P.streak=0;save();ui();
+  say('hint','Разберём решение вместе. Оно ниже.','[Подсказка]');
+  finishUI(true);
+}
+$('#check').onclick=()=>submit(vals());
+$('#answer').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')submit(vals())});
+$('#answer').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)submit({c:b.dataset.c})});
+$('#hintBtn').onclick=()=>say('hint',S.task.hint,'[Подсказка]');
+$('#showBtn').onclick=()=>{if(S.done)return;S.tries=2;lose()};
+$('#next').onclick=newTask;
+let rs=0;
+$('#reset').onclick=()=>{
+  if(!rs){rs=1;$('#reset').textContent='Нажми ещё раз, чтобы удалить весь прогресс';setTimeout(()=>{rs=0;$('#reset').textContent='Начать мир заново'},4000);return}
+  P={xp:0,solved:0,best:0,streak:0,ach:[]};save();ui();rs=0;$('#reset').textContent='Начать мир заново';
+};
+buildNav();ui();newTask();
+</script>
