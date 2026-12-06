@@ -1,6 +1,6 @@
 <title>Математика в шахте</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 /* Layout: dirt world, one inventory-style panel in the middle: player bar, mode tabs, task, chat log. */
 :root{
@@ -8,7 +8,7 @@
   --panel:#c6c6c6; --ink:#2b2b2b; --slot:#8b8b8b; --shade:#373737; --btn:#707070; --xp:#80ff20;
   --gold:#ffaa00; --green:#55ff55; --redc:#ff5555;
   --f-head:'Press Start 2P',ui-monospace,Consolas,monospace;
-  --f-body:'Pixelify Sans','Trebuchet MS',system-ui,sans-serif;
+  --f-body:'Nunito','Segoe UI',system-ui,sans-serif;
   color-scheme:light;
 }
 html{background:var(--dirt-d)}
@@ -17,16 +17,16 @@ body{
   background-image:linear-gradient(45deg,rgba(0,0,0,.16) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.16) 75%),
                    linear-gradient(45deg,rgba(0,0,0,.16) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.16) 75%);
   background-size:48px 48px; background-position:0 0,24px 24px;
-  font-family:var(--f-body); font-size:19px; color:var(--ink);
+  font-family:var(--f-body); font-size:19px; font-weight:500; line-height:1.4; color:var(--ink);
   padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-block:0 48px; min-height:100vh;
 }
 .grass{height:20px;background:var(--grass);border-bottom:8px solid var(--grass-d);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px))) calc(-1*max(16px,env(safe-area-inset-right,0px)));}
 .wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:22px;padding-top:24px}
 h1{font-family:var(--f-head);font-size:clamp(18px,4.6vw,30px);line-height:1.35;margin:0;color:#e8e8e8;text-shadow:4px 4px 0 #2a2a2a;text-wrap:balance}
-.sub{color:#e9d9c3;margin:8px 0 0;font-size:20px}
+.sub{color:#f3e7d3;margin:10px 0 0;font-size:21px;font-weight:700}
 .panel{background:var(--panel);box-shadow:inset 4px 4px 0 #fff,inset -4px -4px 0 #555,0 0 0 4px #000;padding:22px;min-width:0}
-.mc{font-family:var(--f-body);font-size:19px;font-weight:600;color:#fff;background:var(--btn);border:0;padding:12px 16px;cursor:pointer;
+.mc{font-family:var(--f-body);font-size:19px;font-weight:800;color:#fff;background:var(--btn);border:0;padding:12px 16px;cursor:pointer;
   text-shadow:2px 2px 0 #3a3a3a;box-shadow:inset -4px -4px 0 #3d3d3d,inset 4px 4px 0 #a8a8a8,0 0 0 3px #000;min-height:48px}
 .mc:hover{background:#7d86c9;box-shadow:inset -4px -4px 0 #454a80,inset 4px 4px 0 #b3b9ea,0 0 0 3px #fff}
 .mc:active{box-shadow:inset 4px 4px 0 #3d3d3d,inset -4px -4px 0 #a8a8a8,0 0 0 3px #000}
@@ -36,7 +36,7 @@ h1{font-family:var(--f-head);font-size:clamp(18px,4.6vw,30px);line-height:1.35;m
 /* player bar */
 .player{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:center}
 .lv{font-family:var(--f-head);font-size:14px;color:#3fa010;text-shadow:2px 2px 0 #1a3d08}
-.rank{font-weight:600;font-size:21px}
+.rank{font-weight:800;font-size:22px}
 .xp{grid-column:1/-1;height:16px;background:#1b1b1b;box-shadow:0 0 0 3px #000, inset 0 0 0 2px #555;position:relative}
 .xp i{position:absolute;inset:2px auto 2px 2px;background:var(--xp);box-shadow:inset 0 -4px 0 #4cc10a,inset 0 3px 0 #c8ff8f;transition:width .5s steps(10)}
 .stats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:18px}
@@ -49,18 +49,18 @@ h1{font-family:var(--f-head);font-size:clamp(18px,4.6vw,30px);line-height:1.35;m
 .levels .mc{font-size:17px;padding:8px 10px}
 @media (max-width:560px){.tabs{grid-template-columns:1fr}.levels{grid-template-columns:1fr}}
 /* task */
-.tag{font-family:var(--f-head);font-size:11px;color:#555;letter-spacing:.06em;text-transform:uppercase;margin:0 0 12px}
-.story{font-size:23px;line-height:1.3;margin:0 0 16px;max-width:60ch;text-wrap:pretty}
-.story b{font-weight:600;color:#1a4fa0}
+.tag{font-size:15px;font-weight:800;color:#4a4a4a;letter-spacing:.08em;text-transform:uppercase;margin:0 0 12px}
+.story{font-size:24px;font-weight:700;line-height:1.4;margin:0 0 16px;max-width:60ch;text-wrap:pretty}
+.story b{font-weight:800;color:#1a4fa0}
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 3px;font-weight:600}
 .fr b{display:block;padding:0 4px;color:inherit;font-weight:600}
 .fr b:first-child{border-bottom:3px solid currentColor}
 .fr b{color:#8a2d9c}
 .story .fr b{color:#8a2d9c}
-.col{font-family:var(--f-head);font-size:15px;line-height:1.7;background:#262626;color:#eee;padding:14px 16px;margin:0 0 16px;overflow-x:auto;box-shadow:inset 3px 3px 0 #000,inset -3px -3px 0 #666;white-space:pre;max-width:100%}
+.col{font-family:var(--f-head);font-size:17px;line-height:1.8;background:#262626;color:#eee;padding:14px 16px;margin:0 0 16px;overflow-x:auto;box-shadow:inset 3px 3px 0 #000,inset -3px -3px 0 #666;white-space:pre;max-width:100%}
 .col .q{color:var(--gold)}
 .vis{display:flex;flex-direction:column;gap:10px;margin:0 0 18px;max-width:560px}
-.vrow{display:grid;grid-template-columns:70px 1fr 48px;gap:10px;align-items:center;font-size:17px}
+.vrow{display:grid;grid-template-columns:76px 1fr 48px;gap:10px;align-items:center;font-size:18px;font-weight:700}
 .vl{color:#444}
 .vf{font-size:18px}
 .bar{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:3px}
@@ -72,7 +72,7 @@ h1{font-family:var(--f-head);font-size:clamp(18px,4.6vw,30px);line-height:1.35;m
 .bar.lapis i.on{background:#2f4fb6;box-shadow:inset 2px 2px 0 #7d98f0,inset -2px -2px 0 #14246b}
 .bar.purple i.on{background:#a63fd0;box-shadow:inset 2px 2px 0 #e0a0ff,inset -2px -2px 0 #5d1a78}
 .answer{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-bottom:18px}
-.answer label{font-weight:600;font-size:19px}
+.answer label{font-weight:800;font-size:20px}
 .slot{display:inline-block;background:var(--slot);box-shadow:inset 3px 3px 0 var(--shade),inset -3px -3px 0 #fff}
 .slot input{font-family:var(--f-head);font-size:18px;width:8.5ch;padding:12px 10px;border:0;background:transparent;color:#1a1a1a;text-align:center}
 .slot input.sm{width:5.5ch}
@@ -82,12 +82,14 @@ h1{font-family:var(--f-head);font-size:clamp(18px,4.6vw,30px);line-height:1.35;m
 .note{font-size:16px;color:#555;margin:-6px 0 14px}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
 .cmp{display:flex;flex-wrap:wrap;gap:12px}
-.chat{background:rgba(0,0,0,.72);color:#fff;padding:12px 14px;margin-top:18px;font-size:20px;line-height:1.35;min-height:30px;box-shadow:0 0 0 3px #000}
+.chat{background:rgba(0,0,0,.78);color:#fff;padding:12px 14px;margin-top:18px;font-size:20px;font-weight:700;line-height:1.45;min-height:30px;box-shadow:0 0 0 3px #000}
 .chat .line+.line{margin-top:6px}
 .chat .ok{color:var(--green)}.chat .bad{color:var(--redc)}.chat .hint{color:var(--gold)}
 details{margin-top:16px}
-summary{cursor:pointer;font-weight:600;font-size:19px}
-.sol{margin-top:12px;font-size:19px;line-height:1.4}
+summary{cursor:pointer;font-weight:800;font-size:20px}
+.memo{margin:0 0 18px;background:#d9d9d9;padding:10px 14px;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #8b8b8b}
+.memo .sol{font-size:19px;font-weight:600}
+.sol{margin-top:12px;font-size:20px;font-weight:600;line-height:1.5}
 .sol p{margin:6px 0}
 .foot{text-align:center;color:#d6c3a8;font-size:16px}
 .foot button{background:none;border:0;color:#d6c3a8;text-decoration:underline;font:inherit;cursor:pointer;padding:8px}
@@ -117,6 +119,7 @@ summary{cursor:pointer;font-weight:600;font-size:19px}
 
   <section class="panel" aria-live="polite">
     <p class="tag" id="tag"></p>
+    <details class="memo" id="memo"><summary>Памятка: как решать</summary><div class="sol" id="memoBody"></div></details>
     <p class="story" id="story"></p>
     <div id="vis"></div>
     <pre class="col" id="prob" hidden></pre>
@@ -234,7 +237,7 @@ G.mul=L=>{
    ()=>`Ты делаешь факелы: ${B(b)} ${pl(b,['партия','партии','партий'])}. В каждой партии: ${B(a)} ${pl(a,['факел','факела','факелов'])}. Сколько факелов получилось?`
   ];
   return{tag:'Умножение в столбик',story:pick(T)(),prob:mulCol(a,b,true),ui:'num',check:numCheck(a*b),
-    hint:'Умножай верхнее число на каждую цифру нижнего, начиная справа. Не забывай переносить десятки в следующий разряд.',sol:mulSol(a,b)};
+    hint:'Умножай верхнее число на каждую цифру нижнего, начиная справа. Не забывай переносить десятки в следующий разряд.',hint2:(b>9?`Первая строка: ${a} × ${b%10} = ${a*(b%10)}. Вторая строка: ${a} × ${Math.floor(b/10)} = ${a*Math.floor(b/10)}, её сдвинь на разряд влево.`:`Начни с единиц: ${a%10} × ${b} = ${(a%10)*b}. Пиши ${(a%10)*b%10}, а ${Math.floor((a%10)*b/10)} переноси в десятки.`),sol:mulSol(a,b)};
 };
 G.div=L=>{
   let d,q,r;
@@ -249,7 +252,7 @@ G.div=L=>{
   ];
   return{tag:'Деление в столбик',story:pick(T)(),prob:divProb(n,d),ui:'div',check:v=>{
     const a=parseInt(v.q);if(isNaN(a))return null;const b=v.r===''?0:parseInt(v.r);if(isNaN(b))return null;return{ok:a===q&&b===r}},
-    hint:'Смотри на первые цифры делимого: сколько раз делитель в них помещается? Запиши цифру частного, умножь, вычти и снеси следующую цифру.',sol:divSol(n,d)};
+    hint:'Смотри на первые цифры делимого: сколько раз делитель в них помещается? Запиши цифру частного, умножь, вычти и снеси следующую цифру.',hint2:(()=>{const z=longDiv(n,d).steps[0];return`Первое неполное делимое: ${z.cur}. ${z.cur} : ${d} = ${z.k}, потому что ${z.k} × ${d} = ${z.sub}. Остаток ${z.rem}, снеси следующую цифру.`})(),sol:divSol(n,d)};
 };
 
 const fracStories={
@@ -269,6 +272,7 @@ G.addSame=L=>{
   const S=fracStories.add(a,b,d),n=a+b;
   return{tag:'Дроби: сложение',story:S.t,vis:vis([{n:a,d,cls:S.c,label:'Первое'},{n:b,d,cls:S.c,label:'Второе'}]),ui:'frac',check:fracCheck(n,d),
     hint:'Знаменатели одинаковые, поэтому знаменатель не меняется. Складывай только числители.',
+    hint2:`Знаменатель остаётся ${d}. Посчитай ${a} + ${b}.`,
     sol:`<p>Знаменатель остаётся ${d}. Числители: ${a} + ${b} = ${n}.</p><p>Получаем ${F(n,d)}.</p>${reduceNote(n,d)}`};
 };
 G.subSame=L=>{
@@ -276,6 +280,7 @@ G.subSame=L=>{
   const S=fracStories.sub(a,b,d);
   return{tag:'Дроби: вычитание',story:S.t,vis:vis([{n:a,d,cls:S.c,label:'Было'},{n:b,d,cls:'redstone',label:'Ушло'}]),ui:'frac',check:fracCheck(n,d),
     hint:'Знаменатель не меняется. Из большего числителя вычти меньший.',
+    hint2:`Знаменатель остаётся ${d}. Посчитай ${a} − ${b}.`,
     sol:`<p>Знаменатель остаётся ${d}. Числители: ${a} − ${b} = ${n}.</p><p>Получаем ${F(n,d)}.</p>${reduceNote(n,d)}`};
 };
 function twoDen(L){
@@ -290,6 +295,7 @@ G.addDiff=L=>{
    {t:`Красная пыль покрыла ${F(a,d1)} дороги до фермы, а затем ещё ${F(b,d2)} дороги. Какую часть дороги покрыла пыль?`,c:'redstone'}]);
   return{tag:'Дроби: разные знаменатели',story:T.t,vis:vis([{n:a,d:d1,cls:T.c,label:'Первое'},{n:b,d:d2,cls:T.c,label:'Второе'}]),ui:'frac',check:fracCheck(n,c),
     hint:`Сначала приведи дроби к общему знаменателю. Подойдёт ${c}.`,
+    hint2:`Общий знаменатель ${c}. Первая дробь: ${F(a,d1)} = ${F(x,c)}. Теперь приведи вторую.`,
     sol:`<p>Общий знаменатель: ${c}.</p><p>${F(a,d1)} = ${F(x,c)} (умножили на ${c/d1}), ${F(b,d2)} = ${F(y,c)} (умножили на ${c/d2}).</p><p>${x} + ${y} = ${n}, получаем ${F(n,c)}.</p>${reduceNote(n,c)}`};
 };
 G.subDiff=L=>{
@@ -301,6 +307,7 @@ G.subDiff=L=>{
    {t:`Прочность щита была ${F(a,d1)}. После боя с зомби ушло ${F(b,d2)}. Какая прочность осталась?`,c:'lapis'}]);
   return{tag:'Дроби: разные знаменатели',story:T.t,vis:vis([{n:a,d:d1,cls:T.c,label:'Было'},{n:b,d:d2,cls:'redstone',label:'Ушло'}]),ui:'frac',check:fracCheck(n,c),
     hint:`Приведи дроби к общему знаменателю ${c}, потом вычти числители.`,
+    hint2:`Общий знаменатель ${c}. Первая дробь: ${F(a,d1)} = ${F(x,c)}. Теперь приведи вторую.`,
     sol:`<p>Общий знаменатель: ${c}.</p><p>${F(a,d1)} = ${F(x,c)}, ${F(b,d2)} = ${F(y,c)}.</p><p>${x} − ${y} = ${n}, получаем ${F(n,c)}.</p>${reduceNote(n,c)}`};
 };
 G.simp=L=>{
@@ -313,6 +320,7 @@ G.simp=L=>{
     check:v=>{const n=parseInt(v.n),d=parseInt(v.d);if(isNaN(n)||isNaN(d))return null;if(n===rn&&d===rd)return{ok:true};
       if(d>0&&n*den===num*d)return{ok:false,note:'Дробь верная, но её ещё можно сократить.'};return{ok:false}},
     hint:`Найди число, на которое делятся и числитель ${num}, и знаменатель ${den}.`,
+    hint2:`Общий делитель чисел ${num} и ${den} равен ${g}. Раздели на него числитель и знаменатель.`,
     sol:`<p>Наибольший общий делитель чисел ${num} и ${den} равен ${g}.</p><p>${num} : ${g} = ${rn}, ${den} : ${g} = ${rd}.</p><p>Ответ: ${F(rn,rd)}.</p>`};
 };
 G.ofNum=L=>{
@@ -325,6 +333,7 @@ G.ofNum=L=>{
   const c=pick(C),den=pick(c.dens),num=L===1?1:R(1,den-1),part=c.t/den,ans=part*num;
   return{tag:'Дроби: часть от числа',story:c.s(F(num,den)),vis:vis([{n:num,d:den,cls:'gold',label:'Часть'}]),ui:'num',check:numCheck(ans),
     hint:`Раздели ${c.t} на ${den} равных частей, потом возьми ${num} ${num===1?'часть':'частей'}.`,
+    hint2:`Одна часть: ${c.t} : ${den} = ${part}. Теперь умножь на ${num}.`,
     sol:`<p>${c.t} : ${den} = ${part} (одна часть).</p><p>${part} × ${num} = <b>${ans}</b>.</p>`};
 };
 G.cmp=L=>{
@@ -340,6 +349,7 @@ G.cmp=L=>{
     vis:vis([{n:a,d:b,cls:'lapis',label:'Стив'},{n:c,d:d,cls:'diamond',label:'Алекс'}]),ui:'cmp',
     check:v2=>({ok:v2.c===res}),
     hint:'Приведи дроби к общему знаменателю и сравни числители. Больше та, у которой числитель больше.',
+    hint2:`Общий знаменатель: ${lcm(b,d)}. Приведи обе дроби к нему.`,
     sol:(()=>{const m=lcm(b,d);return`<p>Общий знаменатель ${m}: ${F(a*m/b,m)} и ${F(c*m/d,m)}.</p><p>${a*m/b} ${a*m/b>c*m/d?'больше':a*m/b<c*m/d?'меньше':'равно'} ${c*m/d}, значит ${v>0?'у Стива больше':v<0?'у Алекс больше':'у них поровну'}.</p>`})()};
 };
 G.mixed=L=>{
@@ -352,6 +362,7 @@ G.mixed=L=>{
   return{tag:'Дроби: смешанное число',story:S,vis:h,ui:'mixed',
     check:v=>{const a=parseInt(v.w),n=parseInt(v.n),dd=parseInt(v.d);if([a,n,dd].some(isNaN))return null;return{ok:a===w&&dd>0&&n*d===r*dd}},
     hint:`Раздели ${N} на ${d} с остатком. Частное это целые, остаток это числитель.`,
+    hint2:`${d} помещается в ${N} ровно ${w} раз(а). Это целая часть.`,
     sol:`<p>${N} : ${d} = ${w}, остаток ${r}.</p><p>Ответ: ${w} и ${F(r,d)}.</p>`};
 };
 const FRAC_BY_LEVEL={1:['addSame','subSame','simp','ofNum'],2:['addSame','subSame','addDiff','subDiff','ofNum','simp','cmp','mixed'],3:['addDiff','subDiff','cmp','mixed','ofNum','simp']};
@@ -361,7 +372,12 @@ G.frac=L=>G[pick(FRAC_BY_LEVEL[L])](L);
 let P={xp:0,solved:0,best:0,streak:0,ach:[]};
 try{const s=JSON.parse(localStorage.getItem('mathMine')||'null');if(s)P=Object.assign(P,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('mathMine',JSON.stringify(P))}catch(e){}};
-const S={mode:'mul',level:1,task:null,tries:0,done:false,last:''};
+const S={mode:'mul',level:1,task:null,tries:0,done:false,last:'',hl:0};
+const MEMO={
+ mul:'<p><b>1.</b> Подпиши числа друг под другом: единицы под единицами.</p><p><b>2.</b> Умножь верхнее число на последнюю цифру нижнего. Пиши единицы, десятки переноси.</p><p><b>3.</b> Для следующей цифры нижнего числа сдвинь строку на разряд влево (ноль справа).</p><p><b>4.</b> Сложи все строки.</p>',
+ div:'<p><b>1.</b> Возьми первые цифры делимого, чтобы число было не меньше делителя.</p><p><b>2.</b> Подбери цифру частного, умножь на делитель, вычти.</p><p><b>3.</b> Снеси следующую цифру и повтори.</p><p><b>Остаток</b> всегда меньше делителя. Проверка: частное × делитель + остаток = делимое.</p>',
+ frac:'<p><b>Одинаковые знаменатели:</b> меняем только числители.</p><p><b>Разные знаменатели:</b> приводим к общему (наименьшее число, которое делится на оба).</p><p><b>Сократить:</b> делим числитель и знаменатель на общий делитель.</p><p><b>Часть от числа:</b> число : знаменатель × числитель.</p><p><b>Сравнить:</b> общий знаменатель, потом числители.</p>'
+};
 const XPW={1:10,2:16,3:26};
 
 function ui(){
@@ -382,7 +398,7 @@ function toast(title,text){const t=$('#toast');t.innerHTML=`<b>${title}</b>${tex
 
 function newTask(){
   let t,tries=0;do{t=G[S.mode](S.level);tries++}while(t.story===S.last&&tries<5);
-  S.last=t.story;S.task=t;S.tries=0;S.done=false;
+  S.last=t.story;S.task=t;S.tries=0;S.done=false;S.hl=0;$('#memoBody').innerHTML=MEMO[S.mode];$('#hintBtn').textContent='Подсказка';
   $('#tag').textContent=t.tag+' · '+LEVELS[S.level-1].name;
   $('#story').innerHTML=t.story;$('#vis').innerHTML=t.vis||'';
   const pr=$('#prob');if(t.prob){pr.hidden=false;pr.textContent=t.prob}else pr.hidden=true;
@@ -414,7 +430,7 @@ function submit(v){
   if(r.ok){win(r.note);return}
   S.tries++;
   say('bad','Не совпало. '+(r.note||'')+(S.tries>=2?'':' Попробуй ещё раз.'),'<Крипер>');
-  if(S.tries===1)say('hint',S.task.hint,'[Подсказка]');
+  if(S.tries===1)giveHint();
   if(S.tries>=2)lose();
 }
 function finishUI(open){
@@ -446,7 +462,13 @@ function lose(){
 $('#check').onclick=()=>submit(vals());
 $('#answer').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')submit(vals())});
 $('#answer').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)submit({c:b.dataset.c})});
-$('#hintBtn').onclick=()=>say('hint',S.task.hint,'[Подсказка]');
+function giveHint(){
+  const t=S.task;
+  if(S.hl===0){say('hint',t.hint,'[Подсказка 1/2]');S.hl=1;$('#hintBtn').textContent='Ещё подсказка'}
+  else if(S.hl===1){say('hint',t.hint2,'[Подсказка 2/2]');S.hl=2;$('#hintBtn').textContent='Подсказок больше нет'}
+  else say('hint','Подсказки закончились. Можно попробовать ещё раз или нажать «Показать решение».','[Совет]');
+}
+$('#hintBtn').onclick=giveHint;
 $('#showBtn').onclick=()=>{if(S.done)return;S.tries=2;lose()};
 $('#next').onclick=newTask;
 let rs=0;
