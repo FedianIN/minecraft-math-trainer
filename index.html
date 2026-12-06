@@ -54,7 +54,7 @@ h1{font-family:var(--f-head);font-size:clamp(18px,4.6vw,30px);line-height:1.35;m
 .tab span small{display:block;font-weight:400;font-size:15px;color:#e5e5e5}
 .tab svg{flex:none;width:36px;height:36px}
 .levels .mc{font-size:17px;padding:8px 10px}
-@media (max-width:560px){.tabs{grid-template-columns:1fr}.levels{grid-template-columns:1fr}}
+@media (max-width:560px){.tabs{gap:8px}.tab{flex-direction:column;gap:6px;text-align:center;padding:10px 4px;font-size:16px}.tab span small{display:none}.levels{gap:8px}.levels .mc{font-size:15px;padding:8px 2px}.levels .mc small{display:none}.panel{padding:16px}.story{font-size:22px}.col{font-size:15px;padding:12px}.actions .mc{flex:1 1 auto;padding:10px 12px;font-size:17px}}
 /* task */
 .tag{font-size:15px;font-weight:800;color:#4a4a4a;letter-spacing:.08em;text-transform:uppercase;margin:0 0 12px}
 .story{font-size:24px;font-weight:700;line-height:1.4;margin:0 0 16px;max-width:60ch;text-wrap:pretty}
@@ -395,7 +395,7 @@ function ui(){
 }
 function buildNav(){
   $('#tabs').innerHTML=MODES.map(m=>`<button class="mc tab ${m.id===S.mode?'on':''}" data-m="${m.id}">${ICON[m.id]}<span>${m.name}<small>${m.sub}</small></span></button>`).join('');
-  $('#levels').innerHTML=LEVELS.map(l=>`<button class="mc ${l.n===S.level?'on':''}" data-l="${l.n}">${l.name} (${l.sub})</button>`).join('');
+  $('#levels').innerHTML=LEVELS.map(l=>`<button class="mc ${l.n===S.level?'on':''}" data-l="${l.n}">${l.name}<small> (${l.sub})</small></button>`).join('');
 }
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mode=b.dataset.m;buildNav();newTask()};
 $('#levels').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.level=+b.dataset.l;buildNav();newTask()};
