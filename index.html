@@ -105,44 +105,99 @@ summary{cursor:pointer;font-weight:800;font-size:20px}
   box-shadow:0 0 0 3px #000,inset 0 0 0 3px #555;max-width:min(320px,calc(100vw - 24px));transform:translateX(130%);transition:transform .4s steps(8)}
 .toast.show{transform:none}
 .toast b{display:block;color:var(--gold);font-family:var(--f-head);font-size:11px;line-height:1.5;margin-bottom:4px}
+
+.screen{display:flex;flex-direction:column;gap:20px;min-width:0}.screen[hidden]{display:none}
+.intro{gap:22px;padding-top:12px}
+.blocks{display:flex;gap:4px;flex-wrap:wrap}
+.bk{width:46px;height:46px;display:block;box-shadow:inset 4px 4px 0 rgba(255,255,255,.28),inset -4px -4px 0 rgba(0,0,0,.35),0 0 0 3px #000;margin:3px}
+.bk.grass{background:linear-gradient(#5da13a 34%,#7a5230 34%)}
+.bk.dirt{background:radial-gradient(#5e3f22 18%,transparent 20%) 0 0/16px 16px,#7a5230}
+.bk.stone{background:radial-gradient(#767676 16%,transparent 18%) 4px 6px/14px 14px,#8e8e8e}
+.bk.coal{background:radial-gradient(#1d1d1d 22%,transparent 24%) 0 0/18px 18px,#8e8e8e}
+.bk.iron{background:radial-gradient(#d9a67e 22%,transparent 24%) 0 0/18px 18px,#8e8e8e}
+.bk.diamond{background:radial-gradient(#3fe3df 22%,transparent 24%) 0 0/18px 18px,#8e8e8e}
+.lead{font-size:clamp(21px,3.4vw,26px);font-weight:700;color:#f3e7d3;max-width:32ch;margin:0;line-height:1.4;text-wrap:pretty}
+.feat{list-style:none;margin:0;display:grid;gap:8px;max-width:460px;font-size:20px;font-weight:700}
+.feat li::before{content:"";display:inline-block;width:14px;height:14px;background:#5da13a;box-shadow:inset 2px 2px 0 #8fd062,inset -2px -2px 0 #2d561a;margin-right:12px;vertical-align:-1px}
+.big{font-size:26px;padding:16px 44px;min-height:64px}
+.mini{margin:0;color:#e9d9c3;font-size:18px;font-weight:700}
+h2{font-family:var(--f-head);font-size:clamp(14px,3.6vw,20px);line-height:1.5;margin:0;color:#e8e8e8;text-shadow:3px 3px 0 #2a2a2a;text-wrap:balance}
+.lab{margin:0;color:#f3e7d3;font-weight:800;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+.back{align-self:flex-start}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;text-align:left;align-items:center;border:0;background:var(--panel);color:var(--ink);font:inherit;padding:16px;cursor:pointer;box-shadow:inset 4px 4px 0 #fff,inset -4px -4px 0 #555,0 0 0 4px #000;min-width:0}
+.card svg{grid-row:1/4;width:52px;height:52px}
+.card:hover{background:#dcdff5;box-shadow:inset 4px 4px 0 #fff,inset -4px -4px 0 #7d86c9,0 0 0 4px #fff}
+.card:focus-visible{outline:3px dashed #fff;outline-offset:4px}
+.ct{font-size:23px;font-weight:800;line-height:1.2}
+.cs{font-size:15px;font-weight:800;color:#555;letter-spacing:.06em;text-transform:uppercase}
+.cd{font-size:17px;font-weight:600;line-height:1.35}
+.cn{font-size:16px;font-weight:800;color:#2d7a10;grid-column:2}
+.navbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.where{color:#f3e7d3;font-weight:800;font-size:20px}
+@media (max-width:560px){.cards{grid-template-columns:1fr}.big{width:100%}}
 @media (prefers-reduced-motion:reduce){.xp i,.toast{transition:none}}
 </style>
 
 <div class="grass"></div>
 <div class="wrap">
-  <header>
-    <h1>Математика в шахте</h1>
-    <p class="sub">Умножение и деление в столбик, обыкновенные и десятичные дроби. Решай задачи, копи опыт, прокачивай уровень.</p>
-  </header>
 
-  <section class="panel player" aria-label="Игрок">
-    <div class="lv" id="lv">УР. 1</div>
-    <div class="rank" id="rank">Новичок</div>
-    <div class="xp" role="progressbar" aria-label="Опыт" id="xpbar"><i id="xpfill" style="width:0"></i></div>
-    <div class="stats"><span>Решено:<b id="sSolved">0</b></span><span>Серия:<b id="sStreak">0</b></span><span>Лучшая серия:<b id="sBest">0</b></span></div>
+  <section id="s-intro" class="screen intro" aria-label="Главная">
+    <div class="blocks" aria-hidden="true"><i class="bk grass"></i><i class="bk dirt"></i><i class="bk stone"></i><i class="bk coal"></i><i class="bk iron"></i><i class="bk diamond"></i></div>
+    <h1 tabindex="-1">Математика в шахте</h1>
+    <p class="lead">Решай задачи, копи опыт и прокачивай шахтёра. Всё по программе 5 класса, а примеры из Minecraft.</p>
+    <ul class="panel feat">
+      <li>Умножение и деление в столбик</li>
+      <li>Обыкновенные и десятичные дроби</li>
+      <li>Три уровня сложности</li>
+      <li>Подсказки и пошаговый разбор</li>
+    </ul>
+    <div><button class="mc on big" id="start" data-go="menu">Начать</button></div>
+    <p class="mini" id="introStat"></p>
   </section>
 
-  <nav class="tabs" id="tabs" aria-label="Тема"></nav>
-  <nav class="levels" id="levels" aria-label="Сложность"></nav>
-
-  <section class="panel" aria-live="polite">
-    <p class="tag" id="tag"></p>
-    <details class="memo" id="memo"><summary>Памятка: как решать</summary><div class="sol" id="memoBody"></div></details>
-    <p class="story" id="story"></p>
-    <div id="vis"></div>
-    <pre class="col" id="prob" hidden></pre>
-    <div class="answer" id="answer"></div>
-    <div class="actions">
-      <button class="mc" id="check">Проверить</button>
-      <button class="mc" id="hintBtn">Подсказка</button>
-      <button class="mc" id="showBtn">Показать решение</button>
-      <button class="mc on" id="next" hidden>Следующее задание</button>
+  <section id="s-menu" class="screen" aria-label="Выбор темы" hidden>
+    <button class="mc back" data-go="intro">← На главную</button>
+    <h2 tabindex="-1">Выбери тему и сложность</h2>
+    <div id="slot-menu">
+      <section class="panel player" id="player" aria-label="Игрок">
+        <div class="lv" id="lv">УР. 1</div>
+        <div class="rank" id="rank">Новичок</div>
+        <div class="xp" role="progressbar" aria-label="Опыт" id="xpbar"><i id="xpfill" style="width:0"></i></div>
+        <div class="stats"><span>Решено:<b id="sSolved">0</b></span><span>Серия:<b id="sStreak">0</b></span><span>Лучшая серия:<b id="sBest">0</b></span></div>
+      </section>
     </div>
-    <div class="chat" id="chat"><div class="line"><span class="hint">[Совет]</span> Впиши ответ в ячейки и нажми «Проверить».</div></div>
-    <details id="det" hidden><summary>Как решать</summary><div class="sol" id="sol"></div></details>
+    <p class="lab">Сложность</p>
+    <nav class="levels" id="menuLevels" aria-label="Сложность"></nav>
+    <p class="lab">Тема</p>
+    <div class="cards" id="cards"></div>
+    <div class="foot">Прогресс хранится в этом браузере. <button id="reset">Начать мир заново</button></div>
   </section>
 
-  <div class="foot">Прогресс хранится в этом браузере. <button id="reset">Начать мир заново</button></div>
+  <section id="s-play" class="screen" aria-label="Упражнения" hidden>
+    <div class="navbar"><button class="mc" data-go="menu">← Меню</button><span class="where" id="where"></span></div>
+    <div id="slot-play"></div>
+    <nav class="tabs" id="tabs" aria-label="Тема"></nav>
+    <nav class="levels" id="levels" aria-label="Сложность"></nav>
+
+    <section class="panel" aria-live="polite">
+      <p class="tag" id="tag"></p>
+      <details class="memo" id="memo"><summary>Памятка: как решать</summary><div class="sol" id="memoBody"></div></details>
+      <p class="story" id="story"></p>
+      <div id="vis"></div>
+      <pre class="col" id="prob" hidden></pre>
+      <div class="answer" id="answer"></div>
+      <div class="actions">
+        <button class="mc" id="check">Проверить</button>
+        <button class="mc" id="hintBtn">Подсказка</button>
+        <button class="mc" id="showBtn">Показать решение</button>
+        <button class="mc" id="skip">Другая задача</button>
+        <button class="mc on" id="next" hidden>Следующее задание</button>
+      </div>
+      <div class="chat" id="chat"><div class="line"><span class="hint">[Совет]</span> Впиши ответ в ячейки и нажми «Проверить».</div></div>
+      <details id="det" hidden><summary>Как решать</summary><div class="sol" id="sol"></div></details>
+    </section>
+  </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -166,7 +221,7 @@ const ICON={
  dec:pix(["...WW...","..WEEE..",".WEEEED.","WEEEEEED",".EEEEEDD","..EEEDD.","...EDD..","....D..."],{W:'#a8ffcc',E:'#17dd62',D:'#0a8f3a'}),
  frac:pix(["...cc...","...gg...","..gggg..",".gPPPPg.",".gPPPPg.",".gPPPPg.",".gPPPPg.","..gggg.."],{c:'#8b5a2b',g:'#cfe8ee',P:'#b043d9'})
 };
-const MODES=[{id:'mul',name:'Умножение',sub:'Верстак'},{id:'div',name:'Деление',sub:'Печь'},{id:'frac',name:'Дроби',sub:'Зельеварка'},{id:'dec',name:'Десятичные',sub:'Рынок'}];
+const MODES=[{id:'mul',name:'Умножение',sub:'Верстак',desc:'Умножение в столбик: сундуки, грядки, башни, зомби.'},{id:'div',name:'Деление',sub:'Печь',desc:'Деление уголком с остатком: руда, блоки, семена.'},{id:'frac',name:'Дроби',sub:'Зельеварка',desc:'Сложение, вычитание, сокращение и сравнение дробей.'},{id:'dec',name:'Десятичные',sub:'Рынок',desc:'Цены в изумрудах: сложение, округление, умножение, деление.'}];
 const LEVELS=[{n:1,name:'Лёгкий',sub:'земля'},{n:2,name:'Средний',sub:'железо'},{n:3,name:'Сложный',sub:'алмаз'}];
 const RANKS=['Новичок','Дровосек','Шахтёр','Кузнец','Железный воин','Золотой искатель','Алмазный мастер','Зачарователь','Повелитель Незера'];
 
@@ -484,7 +539,7 @@ const DEC_BY_LEVEL={1:['dAdd','dSub','dCmp','dFrac','dShift'],2:['dAdd','dSub','
 G.dec=L=>G[pick(DEC_BY_LEVEL[L])](L);
 
 /* ---------- state ---------- */
-let P={xp:0,solved:0,best:0,streak:0,ach:[]};
+let P={xp:0,solved:0,best:0,streak:0,ach:[],by:{}};
 try{const s=JSON.parse(localStorage.getItem('mathMine')||'null');if(s)P=Object.assign(P,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('mathMine',JSON.stringify(P))}catch(e){}};
 const S={mode:'mul',level:1,task:null,tries:0,done:false,last:'',hl:0};
@@ -500,14 +555,37 @@ function ui(){
   const lv=Math.floor(P.xp/100)+1;
   $('#lv').textContent='УР. '+lv;$('#rank').textContent=RANKS[Math.min(lv-1,RANKS.length-1)];
   $('#xpfill').style.width=((P.xp%100)/100*100)+'%';$('#xpbar').setAttribute('aria-valuenow',P.xp%100);
+  $('#introStat').textContent=P.solved?`Ты уже решил задач: ${P.solved}. Твой ранг: ${RANKS[Math.min(lv-1,RANKS.length-1)]}.`:'Первая задача уже ждёт.';
   $('#sSolved').textContent=P.solved;$('#sStreak').textContent=P.streak;$('#sBest').textContent=P.best;
 }
+const lvlHtml=()=>LEVELS.map(l=>`<button class="mc ${l.n===S.level?'on':''}" data-l="${l.n}">${l.name}<small> (${l.sub})</small></button>`).join('');
 function buildNav(){
   $('#tabs').innerHTML=MODES.map(m=>`<button class="mc tab ${m.id===S.mode?'on':''}" data-m="${m.id}">${ICON[m.id]}<span>${m.name}<small>${m.sub}</small></span></button>`).join('');
-  $('#levels').innerHTML=LEVELS.map(l=>`<button class="mc ${l.n===S.level?'on':''}" data-l="${l.n}">${l.name}<small> (${l.sub})</small></button>`).join('');
+  $('#levels').innerHTML=lvlHtml();$('#menuLevels').innerHTML=lvlHtml();
 }
-$('#tabs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mode=b.dataset.m;buildNav();newTask()};
-$('#levels').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.level=+b.dataset.l;buildNav();newTask()};
+function renderMenu(){
+  $('#cards').innerHTML=MODES.map(m=>`<button class="card" data-pick="${m.id}">${ICON[m.id]}<span class="ct">${m.name}</span><span class="cs">${m.sub}</span><span class="cd">${m.desc}</span><span class="cn">Решено: ${(P.by||{})[m.id]||0}</span></button>`).join('');
+}
+function updateWhere(){const m=MODES.find(x=>x.id===S.mode);$('#where').textContent=m.name+' · '+LEVELS[S.level-1].name}
+const SCREENS=['intro','menu','play'];
+function go(name){
+  S.screen=name;
+  SCREENS.forEach(n=>{$('#s-'+n).hidden=n!==name});
+  if(name!=='intro')$('#slot-'+name).appendChild($('#player'));
+  if(name==='menu')renderMenu();
+  if(name==='play')updateWhere();
+  try{if(location.hash!=='#'+name)location.hash=name}catch(e){}
+  window.scrollTo(0,0);
+  const h=document.querySelector('#s-'+name+' h1, #s-'+name+' h2');if(h)h.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const pk=e.target.closest('[data-pick]');if(pk){S.mode=pk.dataset.pick;buildNav();newTask();go('play');return}
+  const tb=e.target.closest('#tabs [data-m]');if(tb){S.mode=tb.dataset.m;buildNav();newTask();updateWhere();return}
+  const lv=e.target.closest('#levels [data-l]');if(lv){S.level=+lv.dataset.l;buildNav();newTask();updateWhere();return}
+  const ml=e.target.closest('#menuLevels [data-l]');if(ml){S.level=+ml.dataset.l;buildNav()}
+});
+window.addEventListener('hashchange',()=>{const n=location.hash.slice(1);if(SCREENS.includes(n)&&n!==S.screen)go(n)});
 
 function say(cls,html,prefix){const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div class="line"><span class="${cls}">${prefix}</span> ${html}</div>`);}
 function toast(title,text){const t=$('#toast');t.innerHTML=`<b>${title}</b>${text}`;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3800)}
@@ -528,7 +606,7 @@ function newTask(){
   if(t.ui==='div')a.insertAdjacentHTML('beforeend','<div class="note" style="flex-basis:100%;margin:0">Остаток может быть равен 0.</div>');
   $('#chat').innerHTML='<div class="line"><span class="hint">[Совет]</span> '+(t.ui==='cmp'?'Выбери ответ кнопкой.':'Впиши ответ в ячейки и нажми «Проверить».')+'</div>';
   $('#det').hidden=true;$('#det').open=false;
-  $('#check').hidden=t.ui==='cmp';$('#hintBtn').hidden=false;$('#showBtn').hidden=false;$('#next').hidden=true;
+  $('#check').hidden=t.ui==='cmp';$('#hintBtn').hidden=false;$('#showBtn').hidden=false;$('#next').hidden=true;$('#skip').hidden=false;
   const f=$('#f1');if(f&&matchMedia('(pointer:fine)').matches)f.focus();
 }
 function vals(){
@@ -550,14 +628,14 @@ function submit(v){
   if(S.tries>=2)lose();
 }
 function finishUI(open){
-  S.done=true;$('#check').hidden=true;$('#hintBtn').hidden=true;$('#showBtn').hidden=true;$('#next').hidden=false;
+  S.done=true;$('#check').hidden=true;$('#hintBtn').hidden=true;$('#showBtn').hidden=true;$('#skip').hidden=true;$('#next').hidden=false;
   $('#sol').innerHTML=fixSol(S.task.sol);$('#det').hidden=false;$('#det').open=open;
   document.querySelectorAll('#answer input').forEach(i=>i.disabled=true);
   document.querySelectorAll('#answer .cmp button').forEach(i=>i.disabled=true);
 }
 function win(note){
   const first=S.tries===0,gain=Math.round(XPW[S.level]*(first?1:.5)),before=Math.floor(P.xp/100);
-  P.xp+=gain;P.solved++;
+  P.xp+=gain;P.solved++;P.by=P.by||{};P.by[S.mode]=(P.by[S.mode]||0)+1;
   if(first){P.streak++;P.best=Math.max(P.best,P.streak)}else P.streak=0;
   say('ok',`Верно! +${gain} опыта.${note?' '+note:''}`,'<Стив>');
   finishUI(false);
@@ -587,12 +665,13 @@ function giveHint(){
 $('#hintBtn').onclick=giveHint;
 $('#showBtn').onclick=()=>{if(S.done)return;S.tries=2;lose()};
 $('#next').onclick=newTask;
+$('#skip').onclick=()=>{P.streak=0;save();ui();newTask()};
 let rs=0;
 $('#reset').onclick=()=>{
   if(!rs){rs=1;$('#reset').textContent='Нажми ещё раз, чтобы удалить весь прогресс';setTimeout(()=>{rs=0;$('#reset').textContent='Начать мир заново'},4000);return}
-  P={xp:0,solved:0,best:0,streak:0,ach:[]};save();ui();rs=0;$('#reset').textContent='Начать мир заново';
+  P={xp:0,solved:0,best:0,streak:0,ach:[],by:{}};save();ui();rs=0;$('#reset').textContent='Начать мир заново';
 };
-buildNav();ui();newTask();
+S.screen='';buildNav();ui();newTask();{const n=location.hash.slice(1);go(n==='menu'||n==='play'?n:'intro')}
 </script>
 
 </body>
